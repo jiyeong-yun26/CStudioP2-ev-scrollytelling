@@ -1127,5 +1127,53 @@
   fit(); render();
 })();
 </script>
+
+<!-- 5 · Reality 2 and AFDC's efforts (Figma FIFIFIIFIFIFINAL, groups 06 and 07): simple crossfades for now -->
+<style>
+  .endseq { position: relative; height: 1300vh; }
+  .endseq .viewport { background: #101620; transition: background-color .4s; }
+  .endseq .slide { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; opacity: 0; transform-origin: 50% 50%; }
+</style>
+<section class="endseq" id="endseq" aria-label="Reality 2 and AFDC's efforts">
+  <div class="viewport" id="endViewport">
+    <img class="slide" src="assets/end/g1.jpg" alt="The car drives into the garage" data-bg="#101620" />
+    <img class="slide" src="assets/end/g2.jpg" alt="Reality 2: The Misleading Count. On paper: 30 ports. Two sets of records in AFDC's dataset count the same chargers at this garage." data-bg="#101620" />
+    <img class="slide" src="assets/end/g3.jpg" alt="The car's headlights turn on over the 30 listed ports" data-bg="#101620" />
+    <img class="slide" src="assets/end/g4.jpg" alt="In reality: 15. The garage itself reports space to charge only 15 vehicles at once; half of the ports in the data are duplicates." data-bg="#101620" />
+    <img class="slide" src="assets/end/g5.jpg" alt="How many public charging stations are open to all drivers? Public or private?" data-bg="#101620" />
+    <img class="slide" src="assets/end/g6.jpg" alt="Is access restricted? AFDC also flags public stations reserved for certain users, such as hotel guests or store customers." data-bg="#101620" />
+    <img class="slide" src="assets/end/e1.jpg" alt="AFDC's efforts for improvement: in June 2025 AFDC updated its policy for how unavailable charging stations are displayed." data-bg="#ffffff" />
+    <img class="slide" src="assets/end/e2.jpg" alt="Since June 2025, AFDC hides stations unavailable for six months or more." data-bg="#ffffff" />
+    <img class="slide" src="assets/end/e3.jpg" alt="February 2026: improved opening date assignment based on API status." data-bg="#ffffff" />
+    <img class="slide" src="assets/end/e4.jpg" alt="Accurate data decides where the next charger gets built. AFDC's count is the yardstick for federal EV goals." data-bg="#fcc520" />
+    <img class="slide" src="assets/end/e5.jpg" alt="The car turns off the road the data describes, toward what drivers find." data-bg="#fcc520" />
+  </div>
+</section>
+<script>
+(() => {
+  const sec = document.getElementById("endseq"), vp = document.getElementById("endViewport");
+  const slides = [...sec.querySelectorAll(".slide")];
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  function fit() {
+    const s = Math.min(innerWidth / 1920, vp.clientHeight / 1080);
+    slides.forEach(im => { im.style.transform = `translate(-50%, -50%) scale(${s})`; });
+  }
+  function render() {
+    const p = clamp(-sec.getBoundingClientRect().top / (sec.offsetHeight - vp.clientHeight));
+    const n = slides.length, step = 1 / n;
+    let top = 0;
+    slides.forEach((im, i) => {
+      const o = i === 0 ? 1 : clamp((p - i * step + step * .25) / (step * .25));
+      im.style.opacity = o.toFixed(3);
+      if (o > .5) top = i;
+    });
+    vp.style.backgroundColor = slides[top].dataset.bg;
+  }
+  let ticking = false;
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { render(); ticking = false; }); } }, { passive: true });
+  addEventListener("resize", () => { fit(); render(); });
+  fit(); render();
+})();
+</script>
 </body>
 </html>
