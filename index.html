@@ -186,7 +186,6 @@
   #usmap { width: 1920px; height: 1080px; overflow: visible; pointer-events: none; }
   #caCard { left: 1060px; top: 270px; width: 732px; height: 633px; border-radius: 40px; background: #fff; box-shadow: 0 4px 4px rgba(0,0,0,.25), 0 18px 40px rgba(16,22,32,.08); }
   #caChart { left: 1102px; top: 308px; width: 656px; height: 568px; }
-  #caHl { left: 1500px; top: 679px; width: 184px; height: 80px; border-radius: 12px; box-shadow: 0 0 0 0 rgba(118,187,255,.55); }
   #caArrow { left: 970px; top: 526px; }
   #dScene { width: 1920px; height: 1080px; }
   #dBg { left: -3000px; top: -2000px; width: 7920px; height: 6000px;
@@ -437,7 +436,6 @@ Scales: Categorical, Percent</p>
   <svg id="caArrow" class="l" width="56" height="24" aria-hidden="true"><path d="M3 12H50M40 3l10 9-10 9" stroke="#8a8a8a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <div id="caCard" class="l"></div>
   <img id="caChart" class="l" src="assets/v3/ca-chart.webp" width="656" height="568" alt="Electric vehicle chargers counted in California each year: 41,947 in 2019, 70,479 in 2020, 79,023 in 2021, 87,707 in 2022, 105,012 in 2023 and 152,356 in 2024, of which 24,202 were new and 23,142 were found and built before" />
-  <div id="caHl" class="l"></div>
   <h2 id="r1T" class="t h70">Reality 1: The Omitted Chargers</h2>
   <p id="r1S1" class="t s48">Chargers keep adding up later</p>
   <p id="r1B1" class="t b24" style="width:668px">First, we found evidence that AFDC’s data isn’t up to date. According to the U.S. Energy Information Administration (EIA), charging infrastructure is sometimes added to the AFDC database months or even years after it begins operating.<br /><br />In other words, data is not being represented properly, in a timely manner.</p>
@@ -752,7 +750,7 @@ Scales: Time, Categorical</p>
     wT: HID, w1h: HID, mr1: HID, mr2: HID, mr3: HID, cap1: HID, cap2: HID, cT1: HID, cT2: HID, pA: HID, pC: HID, pM: HID,
     w2p: HID, w3p: HID, bx1: { ...HID, scale: .94 }, bx2: { ...HID, scale: .94 }, bx3: { ...HID, scale: .94 },
     tlAxisG: { autoAlpha: 0, x: 0, y: 0 }, tlAxis: { scaleX: 0 }, tlNow: { autoAlpha: 0, x: 0 }, tlTxt: HID, tlLeg: HID, ghLeg: OFF,
-    caArrow: { autoAlpha: 0, x: -14 }, caCard: { autoAlpha: 0, y: 40 }, caChart: { autoAlpha: 0, y: 40, clipPath: "inset(0% 100% 0% 0%)" }, caHl: OFF,
+    caArrow: { autoAlpha: 0, x: -14 }, caCard: { autoAlpha: 0, y: 40 }, caChart: { autoAlpha: 0, y: 40, clipPath: "inset(0% 100% 0% 0%)" },
     r1T: HID, r1S1: HID, r1B1: HID, r1S2: HID, r1B2: HID, r1S3: HID, r1B3: HID, c31: HID, c32: HID, c33: HID,
     dScene: { autoAlpha: 0, y: 640 }, dT: HID, rCar: { autoAlpha: 0, x: 0, y: 640 },
     lot: { autoAlpha: 0, y: 720 }, lotGlow: OFF, beamS: { autoAlpha: 0, scale: 0.6, transformOrigin: "50% 0%" }, beamL: { autoAlpha: 0, scale: 0.35, transformOrigin: "50% 0%" },
@@ -955,7 +953,6 @@ Scales: Time, Categorical</p>
       fx(tl, t0) {
         tl.to(usColEls.map(c => c.g), { autoAlpha: 0, duration: 0.4, ease: "none", stagger: { each: 0.01, from: "end" } }, t0);
         tl.to("#caChart", { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "power2.inOut" }, t0 + 1.1);
-        tl.fromTo("#caHl", { autoAlpha: 0, boxShadow: "0 0 0 0px rgba(118,187,255,.65)" }, { autoAlpha: 1, boxShadow: "0 0 0 16px rgba(118,187,255,0)", duration: 0.9, ease: "power2.out", repeat: 1 }, t0 + 2.6);
       } },
 
     /* ---------- part 3 · Reality 2: the misleading count ---------- */
