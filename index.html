@@ -172,7 +172,7 @@
   #tlAxisG { width: 1920px; height: 1080px; }
   #tlAxis { left: 503px; top: 544px; width: 800px; height: 4px; background: #141416; transform-origin: 0 50%; }
   .tick { top: 536px; width: 4px; height: 20px; background: #141416; }
-  #tlNow { left: 861px; top: 524px; width: 44px; height: 44px; }
+  #tlNow { left: 791px; top: 524px; width: 44px; height: 44px; }   /* centred on a notch */
   #tlNow i { position: absolute; inset: 0; border-radius: 50%; background: rgba(255,196,0,.3); }
   #tlNow i + i { inset: 12px; background: #ffc400; }
   #tlNow span, #tlTime { position: absolute; font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; }
@@ -868,20 +868,20 @@ Scales: Time, Categorical</p>
         qW.forEach((w, i) => tl.to(w, { x: qD[i].dx, y: qD[i].dy, duration: 1.5, ease: "power3.inOut" }, t0 + 0.35 + (i >= 5 ? 0 : 0.1)));
         tl.to([qW[5], qW[6]], { color: "#75bbff", duration: 0.8, ease: "none" }, t0 + 1.0);
       } },
-    { name: "a car drives in", hold: 0.8, to: { carS: { x: 0, ...T(0, 2.6, "power2.out") } },
+    { name: "a car drives in", hold: 0.8, to: { carS: { x: 0, ...T(0, 2.6, "none") } },
       fx(tl, t0) {   // each word dissolves as the car's nose passes it
         qW.forEach((w, i) => {
-          const p = 1 - Math.sqrt(Math.max(0, (qD[i].right - 60 - 452) / 1900));
-          tl.to(w, { autoAlpha: 0, filter: "blur(6px)", duration: 0.4, ease: "power1.in" }, t0 + p * 2.6 - 0.1);
+          const p = 1 - Math.max(0, (qD[i].right - 60 - 452) / 1900);   // the car moves at a constant speed
+          tl.to(w, { autoAlpha: 0, duration: 0.35, ease: "none" }, t0 + p * 2.6 - 0.1);
         });
       } },
-    { name: "a charger rolls up", hold: 0.6, to: { chgG: { x: 685, ...T(0, 1.7, "power2.out") } } },
-    { name: "charging", hold: 1.0, to: { chgG: { x: 1217, ...T(0, 1.2, "power2.inOut") } },
+    { name: "a charger rolls up", hold: 0.6, to: { chgG: { x: 685, ...T(0, 1.7, "none") } } },
+    { name: "charging", hold: 1.0, to: { chgG: { x: 1217, ...T(0, 1.2, "none") } },
       fx(tl, t0) {
         tl.to(["#pl1", "#pl3", "#pl2"], { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.7, ease: "back.out(2.2)", stagger: 0.2 }, t0 + 1.0);
         tl.to(["#pl1", "#pl3", "#pl2"], { keyframes: [{ scale: 0.8, duration: 0.3 }, { scale: 1, duration: 0.3 }], ease: "sine.inOut", stagger: 0.15 }, t0 + 1.9);
       } },
-    { name: "the car drives off", hold: 0.4, to: { carS: { x: -2000, ...T(0, 1.8, "power2.in") } },
+    { name: "the car drives off", hold: 0.4, to: { carS: { x: -2000, ...T(0, 1.8, "none") } },
       fx(tl, t0) { tl.to(["#pl1", "#pl2", "#pl3"], { autoAlpha: 0, y: -40, duration: 0.6, ease: "power1.in", stagger: 0.05 }, t0); } },
     { name: "the charger becomes a battery", hold: 0.5, to: { M: { m: 1, ...T(0, 1.7, "power2.inOut") } } },
     { name: "the battery fills the chart", hold: 0.8, to: { chgG: { x: 1563 - 30 * CS, y: 803 - 62 * CS, scale: CS, ...T(0, 1.3, "power2.inOut") } },
@@ -923,9 +923,9 @@ Scales: Time, Categorical</p>
         tl.to(["#tlDots", "#tlTime"], { autoAlpha: 1, duration: 0.4, ease: "none" }, t0 + 1.6);
         tl.to(tlcs.slice(0, 3), { autoAlpha: 1, y: 0, duration: 0.6, ease: "back.out(1.6)", stagger: 0.14 }, t0 + 1.4);
       } },
-    { name: "more every year", hold: 1.0, to: { tlNow: { x: 182, ...T(0, 1.0, "power2.inOut") } },
+    { name: "more every year", hold: 1.0, to: { tlNow: { x: 210, ...T(0, 1.0, "power2.inOut") } },
       fx(tl, t0) { tl.to(tlcs.slice(3, 7), { autoAlpha: 1, y: 0, duration: 0.6, ease: "back.out(1.6)", stagger: 0.12 }, t0 + 0.25); } },
-    { name: "and more", hold: 1.2, to: { tlNow: { x: 422, ...T(0, 1.0, "power2.inOut") } },
+    { name: "and more", hold: 1.2, to: { tlNow: { x: 420, ...T(0, 1.0, "power2.inOut") } },
       fx(tl, t0) { tl.to(tlcs.slice(7), { autoAlpha: 1, y: 0, duration: 0.6, ease: "back.out(1.6)", stagger: 0.1 }, t0 + 0.25); } },
     { name: "chargers keep adding up later", hold: 1.6, to: {
         tlTxt: out(0, 0.5),
@@ -1076,7 +1076,8 @@ Scales: Time, Categorical</p>
     if (p <= 0.0005) { docWrap.style.clipPath = "none"; flap.setAttribute("points", ""); foldShade.setAttribute("points", ""); return; }
     const c = (PW + PH) * (1 - p) - 80 * p;
     const rect = [[0, 0], [PW, 0], [PW, PH], [0, PH]];
-    const keep = clipHalf(rect, c, true), folded = clipHalf(rect, c, false);
+    // the page's cast shadow (11 px right, 13 px down) stays attached to the part that has not lifted
+    const keep = clipHalf([[0, 0], [PW + 11, 0], [PW + 11, PH + 13], [0, PH + 13]], c, true), folded = clipHalf(rect, c, false);
     docWrap.style.clipPath = keep.length > 2 ? `polygon(${keep.map(q => q[0].toFixed(1) + "px " + q[1].toFixed(1) + "px").join(",")})` : "polygon(0 0, 0 0, 0 0)";
     flap.setAttribute("points", pts(folded.map(q => [c - q[1], c - q[0]])));
     foldShade.setAttribute("points", pts(folded));
@@ -1185,7 +1186,7 @@ Scales: Time, Categorical</p>
         const g = autoAhead(cur, target), goal = g ? (target > cur ? g.t0 : g.t1) : target;
         if (g && Math.abs(goal - cur) < 1e-3) startPlay(g, target > cur ? 1 : -1);
         else {
-          let step = (goal - cur) * (1 - Math.exp(-dt / 0.32));
+          let step = (goal - cur) * (1 - Math.exp(-dt / 0.22));
           const minStep = (g ? 1.4 : 0.04) * dt;
           if (Math.abs(step) < minStep) step = Math.sign(goal - cur) * Math.min(minStep, Math.abs(goal - cur));
           cur += step;
