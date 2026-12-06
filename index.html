@@ -12,6 +12,9 @@
   @font-face { font-family: "Public Sans"; font-weight: 500; font-style: normal; font-display: block; src: url(assets/fonts/public-sans-latin-500-normal.woff2) format("woff2"); }
   @font-face { font-family: "Public Sans"; font-weight: 600; font-style: normal; font-display: block; src: url(assets/fonts/public-sans-latin-600-normal.woff2) format("woff2"); }
   @font-face { font-family: "Public Sans"; font-weight: 700; font-style: normal; font-display: block; src: url(assets/fonts/public-sans-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Public Sans"; font-weight: 300; font-style: normal; font-display: block; src: url(assets/fonts/public-sans-latin-300-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Public Sans"; font-weight: 800; font-style: normal; font-display: block; src: url(assets/fonts/public-sans-latin-800-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Public Sans"; font-weight: 700; font-style: italic; font-display: block; src: url(assets/fonts/public-sans-latin-700-italic.woff2) format("woff2"); }
   @font-face { font-family: "Public Sans"; font-weight: 500; font-style: italic; font-display: block; src: url(assets/fonts/public-sans-latin-500-italic.woff2) format("woff2"); }
 
   /* The story is drawn on a 1920×1080 stage that is scaled to fit the window and centred.
@@ -22,7 +25,7 @@
   html::-webkit-scrollbar { display: none; }
   body { margin: 0; font-family: "Public Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
   #bg { position: fixed; inset: 0; background: #101620; }
-  #stage { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  #stage { visibility: hidden; position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
   #spacer { position: relative; width: 1px; }
   .l { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
   img.l, .l img { display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
@@ -46,7 +49,7 @@
   #tDate { left: 99px; top: 939px; font-size: 20px; font-weight: 500; font-style: italic; color: #8c99b5; line-height: 1.3; white-space: pre; }
   #tS1 { left: 99px; top: 376px; width: 940px; font-size: 40px; font-weight: 700; line-height: 1.3; color: #fff; }
   #tS2 { left: 99px; top: 570px; width: 637px; font-size: 24px; font-weight: 500; line-height: 1.3; color: #fff; }
-  #tQ  { left: 354px; top: 446px; width: 1212px; font-size: 78px; font-weight: 700; line-height: 1.2; color: #000; text-align: center; }
+  #tQ  { left: 354px; top: 446px; width: 1212px; font-size: 78px; font-weight: 700; line-height: 1.2; color: #000; text-align: center; will-change: transform, opacity, filter, color; }
 
   /* desk */
   #desk { width: 1920px; height: 1080px; transform-origin: 0 0; }
@@ -95,6 +98,83 @@
   #p2 { left: 99px; top: 376px; width: 940px; color: #141416; font-size: 40px; font-weight: 700; line-height: 1.3; }
   #p3a { top: 296px; } #p3b { top: 460px; }
 
+
+  /* data: where AFDC's records come from */
+  #gline { left: 1193px; top: 661px; width: 505px; height: 4px; border-radius: 2px; background: #141416; transform-origin: 50% 50%; }
+  .rec { top: 437px; }
+  .q { position: absolute; margin: 0; font-size: 64px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; color: #141416; }
+  .q .w { display: inline-block; will-change: transform, opacity, filter; }
+  #qL { left: 100px; top: 134px; width: 853px; }
+  #qC { left: 533px; top: 465px; width: 853px; text-align: center; visibility: hidden; pointer-events: none; }
+  #carS { left: 445.5px; top: 431px; width: 1028px; height: 341.5px; }
+  #chgSvg, #waffle { width: 1920px; height: 1080px; overflow: visible; pointer-events: none; }
+  .lg, .pill, .mrow { pointer-events: none; }
+  #stage.hm .pill, #stage.hm .mrow { pointer-events: auto; }
+  .plus { width: 56px; height: 56px; }
+  #pl1 { left: 1451px; top: 395px; } #pl2 { left: 1501px; top: 353px; width: 35px; height: 35px; } #pl3 { left: 1455px; top: 325px; width: 35px; height: 35px; }
+  .cell { pointer-events: none; }
+  .cell .n { fill: var(--n); } .cell .b { fill: var(--b); } .cell .z { fill: var(--z); }
+  .ci { transition: opacity .35s ease; }
+  #wT { left: 100px; top: 134px; font-size: 64px; font-weight: 700; line-height: 1.17; letter-spacing: -0.02em; color: #101620; white-space: nowrap; }
+  #w1h { left: 188px; top: 313px; font-size: 48px; font-weight: 500; line-height: 60px; letter-spacing: -0.02em; color: #101620; white-space: nowrap; }
+  .mrow { position: absolute; left: 188px; width: 651px; transition: opacity .35s ease; }
+  .mrow svg { position: absolute; left: 0; top: 5px; }
+  .mrow p { margin: 0 0 0 64px; font-size: 24px; line-height: 34px; font-weight: 500; color: #000; }
+  .mrow b { font-weight: 700; }
+  #mr1 { top: 413px; } #mr2 { top: 551px; } #mr3 { top: 689px; }
+  .cap { left: 188px; top: 841px; font-size: 18px; line-height: 26px; font-weight: 500; color: #8c99b5; white-space: pre; }
+  .cT { top: 299px; width: 671px; left: 950px; text-align: center; font-size: 24px; line-height: 28px; font-weight: 700; color: #141416; }
+  .pill { position: absolute; top: 854px; height: 50px; padding: 0 12px; border-radius: 24px; color: #fff; font-size: 20px; line-height: 50px; font-weight: 800; white-space: nowrap; transition: opacity .35s ease; }
+  #pA { left: 950px; background: #0f7c5f; } #pC { left: 1359px; background: #f6b348; } #pM { left: 1563px; background: #485f82; }
+  .wB { left: 188px; top: 397px; width: 587px; font-size: 24px; line-height: 34px; font-weight: 500; color: #000; }
+  #w3p { top: 387px; font-weight: 400; }
+  .bx { height: 140px; padding: 10px 8px; border-radius: 16px; background: #fff; box-shadow: -1px 4px 10.4px rgba(149,162,182,.45);
+        font-size: 76px; line-height: 120px; font-weight: 300; white-space: nowrap; }
+  #bx1 { left: 1062px; top: 411px; color: #0f7c5f; } #bx2 { left: 1359px; top: 482px; color: #f6b348; } #bx3 { left: 1573px; top: 645px; color: #8c99b5; }
+  .nb { height: auto; padding: 20px 8px 0; text-align: center; color: #032054; }
+  .nb img { display: block; margin: 0 auto; height: 27px; width: auto; mix-blend-mode: multiply; }
+  .nb span { display: block; line-height: 120px; height: 120px; }
+  .nb em { display: block; font-size: 20px; line-height: 27px; font-weight: 700; color: #0065aa; }
+  #cpBox { left: 1040px; top: 550px; width: 229px; }
+  #cpWrap, #hWrap { transition: opacity .3s ease; }
+  #hWrap { opacity: 0; }
+  .lg { position: absolute; border-radius: 20px; display: flex; align-items: center; justify-content: center; cursor: default;
+        transition: background-color .3s ease, opacity .3s ease; }
+  .lg img { mix-blend-mode: multiply; }
+  #stage.hl .lg { cursor: pointer; }
+  #stage.hl #logos.on .lg:not(.on) { opacity: .35; }
+  #stage.hl .lg.on { background: #eef5fd; }
+  #lgOther { white-space: nowrap; font-size: 20px; line-height: 24px; font-weight: 700; font-style: italic; color: #0065aa; justify-content: flex-start; padding-left: 0; }
+  #stage.hm .cell, #stage.hm .pill, #stage.hm .mrow { cursor: pointer; }
+  #stage.hm .cell { pointer-events: auto; }
+  #stage.hl .lg { pointer-events: auto; }
+  .mdim .cell:not(.mon) .ci { opacity: .16; }
+  #stage.mOn .mrow:not(.on), #stage.mOn .pill:not(.on) { opacity: .3; }
+  #waffle.lhov .cell.sec .n { fill: #004a87; } #waffle.lhov .cell.sec .b { fill: #76bbff; } #waffle.lhov .cell.sec .z { fill: #2bc19a; }
+  #waffle.lhov .cell.sec.lon .n { fill: #003f87; } #waffle.lhov .cell.sec.lon .b { fill: #2440ad; } #waffle.lhov .cell.sec.lon .z { fill: #245ab0; }
+  #stage.lh #cpWrap { opacity: 0; } #stage.lh #hWrap { opacity: 1; }
+  #hWrap, #cpWrap { pointer-events: none; }
+  #waffle.lhov .cell .n, #waffle.lhov .cell .b, #waffle.lhov .cell .z { transition: fill .3s ease; }
+
+  /* typed page text */
+  .dT, .dS, .dB { position: absolute; margin: 0; color: #000; white-space: pre-wrap; }
+  .dT { left: 53.5px; top: 24.8px; width: 526px; font-size: 23.72px; line-height: 1.3; font-weight: 700; }
+  .dS { left: 53.5px; width: 526px; font-size: 17.05px; line-height: 20px; font-weight: 700; color: #8f8f8f; }
+  #dS1 { top: 95.3px; } #dS2 { top: 126.5px; }
+  .dB { width: 169px; font-size: 14.25px; line-height: 1.5; font-weight: 400; }
+  .dB b { font-weight: 700; }
+  #dB1 { left: 230.3px; top: 427.7px; } #dB2 { left: 230.2px; top: 341.6px; }
+  .caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 1px; vertical-align: -0.16em; background: currentColor; animation: blink .8s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #snd { position: fixed; right: 22px; bottom: 20px; width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+         display: grid; place-items: center; color: #fff; background: rgba(16,22,32,.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+         transition: background-color .25s ease, opacity .25s ease; z-index: 5; }
+  #snd:hover { background: rgba(16,22,32,.62); }
+  #snd:focus-visible { outline: 3px solid #76bbff; outline-offset: 3px; }
+  #snd .x { display: none; }
+  #snd[aria-pressed="false"] .w1, #snd[aria-pressed="false"] .w2 { display: none; }
+  #snd[aria-pressed="false"] .x { display: inline; }
+
   @media (prefers-reduced-motion: reduce) { #roadDash.run { animation: none; } }
 </style>
 </head>
@@ -118,8 +198,9 @@
 
   <!-- 2 · Desk and podcast -->
   <div id="desk" class="l">
+    <div class="l bleed" style="background:#5e5e5e"></div>
     <img id="deskDim" class="l" src="assets/v3/desk-dim.webp" width="1920" height="1080" alt="A desk at night with a monitor, keyboard, lamp, a podcast player and a folder" />
-    <img id="deskLit" class="l" src="assets/v3/desk-lit.webp" width="1920" height="1080" alt="" />
+    <div id="deskLit" class="l"><img class="l" src="assets/v3/desk-lit.webp" width="1920" height="1080" alt="" /><img class="l" src="assets/v3/desk-lit-ext.webp" width="1920" height="360" alt="" style="top:1080px" /></div>
   </div>
   <h2 id="tDesk" class="t">Reported vs. Real-World Charging</h2>
   <div id="spot" class="l spot"></div>
@@ -166,8 +247,11 @@
   </div>
 
   <!-- 4 · Policy pages -->
-  <img id="docEO" class="l" src="assets/v3/doc-eo.webp" width="645" height="834" alt="Executive Order on Strengthening American Leadership in Clean Cars and Trucks" style="left:1120px;top:130px" />
-  <img id="docDOE" class="l" src="assets/v3/doc-doe.webp" width="645" height="834" alt="DOE Agency Priority Goal action plan: 160,000 public charging ports by the end of 2023" style="left:1120px;top:130px" />
+  <div id="docEO" class="l" style="left:1120px;top:130px;width:645px;height:834px">
+    <img class="l" src="assets/v3/doc-blank.webp" width="645" height="834" alt="" />
+    <p id="dT1" class="dT"></p><p id="dS1" class="dS"></p><p id="dB1" class="dB"></p>
+    <p id="dT2" class="dT"></p><p id="dS2" class="dS"></p><p id="dB2" class="dB"></p>
+  </div>
   <div id="flipScene" class="l">
     <div id="docWrap" class="l">
       <img src="assets/v3/doc-harvard.webp" width="649" height="833" alt="Harvard Business School study on EV charging" />
@@ -193,14 +277,89 @@
   <p id="p2" class="t">These discoveries are interesting because they don’t align with information commonly communicated to the general public about the availability of EV charging stations.<br />So, why do the discrepancies exist?</p>
   <p id="p3a" class="t pB">A little history: in 2021, <b>President Biden</b> ordered that 50% of new passenger cars and light trucks sold in 2030 be zero-emission, plug-in hybrids included.</p>
   <p id="p3b" class="t pB">And in 2023, <b>the Department of Energy (DOE)</b> set itself an official target of 160,000 public charging ports by the end of that year. To check whether it hit the target, DOE counted the ports listed in an institution called the Alternative Fuels Data Center (aka AFDC), which is also maintained by DOE. In other words, the numbers that the AFDC counted were the government’s measure of its own progress.</p>
+
+  <!-- 5 · Where AFDC's data comes from -->
+  <img id="rec1" class="l rec" src="assets/v3/record.webp" width="95" height="206" alt="" style="left:1233px" />
+  <img id="rec2" class="l rec" src="assets/v3/record.webp" width="95" height="206" alt="" style="left:1398px" />
+  <img id="rec3" class="l rec" src="assets/v3/record.webp" width="95" height="206" alt="" style="left:1562px" />
+  <div id="gline" class="l"></div>
+  <h2 id="qL" class="q"><span class="w">So,</span> <span class="w">where</span> <span class="w">does</span> <span class="w">AFDC’s</span> <span class="w">Data</span> <span class="w">come</span> <span class="w">from</span><span class="w">?</span></h2>
+  <div id="qC" class="q" aria-hidden="true"><span class="w">So,</span> <span class="w">where</span> <span class="w">does</span> <span class="w">AFDC’s</span> <span class="w">Data</span> <span class="w">come</span> <span class="w">from</span><span class="w">?</span></div>
+  <svg id="chgSvg" class="l" viewBox="0 0 1920 1080" aria-hidden="true">
+    <defs>
+      <filter id="chgBlur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="3.25" /></filter>
+      <linearGradient id="chgGrad" x1="100.53" y1="0" x2="100.53" y2="332.22" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#76BBFF" /><stop offset=".25" stop-color="#6CB5FB" /><stop offset=".66" stop-color="#53A7F0" /><stop offset=".69" stop-color="#51A6F0" /><stop offset=".99" stop-color="#5CBBC0" />
+      </linearGradient>
+    </defs>
+    <g id="chgG">
+      <ellipse id="cgShadow" cx="101.5" cy="326.5" rx="94.5" ry="14.5" fill="#95A2B6" fill-opacity=".45" filter="url(#chgBlur)" />
+      <rect id="cgNub" x="148" y="40.27" width="15.49" height="18.21" rx="4.14" fill="#004A87" />
+      <path id="cgBody" fill="url(#chgGrad)" />
+      <path id="cgFlat" fill="#76BBFF" />
+      <path id="cgSideL" fill="#87D7F4" /><path id="cgSideR" fill="#3177BC" />
+      <g id="cgTrim" fill="#BBF9F7">
+        <rect x="53.59" y="6.64" width="93.89" height="2.73" rx="1.36" />
+        <rect x="76.06" y="130.22" width="22.3" height="2.73" rx="1.36" /><rect x="102.7" y="130.22" width="22.3" height="2.73" rx="1.36" />
+      </g>
+      <rect id="cgScreen" x="69.51" y="35.28" width="62.04" height="87.35" rx="5.52" fill="#fff" />
+      <path id="cgBolt" d="M90.1709 102.24L97.2709 81.08H87.2109L110.901 55.66L103.801 76.82H113.851L90.1709 102.24Z" fill="#2BC19A" />
+      <g id="cgCable">
+        <path d="M148.548 78.14C148.548 78.14 180.158 153.36 178.178 208.77C175.248 290.2 81.0781 321.3 81.0781 272.54C81.0781 230.44 100.338 257.04 100.338 169.27" stroke-width="10" stroke-miterlimit="10" stroke-linecap="round" stroke="#004A87" fill="none" />
+        <path d="M155.26 75.65C153.1 82.22 151.17 90.1 149.55 99.02C148.87 99.13 148.18 99.19 147.47 99.19C140.26 99.19 134.41 93.34 134.41 86.13C134.41 78.92 140.26 73.07 147.47 73.07C150.39 73.07 153.09 74.03 155.26 75.65Z" fill="#78B5FB" />
+        <path d="M113.39 172.32H87.6797L93.2697 142.43H107.79L113.39 172.32Z" fill="#0065AA" />
+      </g>
+    </g>
+  </svg>
+  <img id="carS" class="l" src="assets/v3/car-side.webp" width="1028" height="342" alt="An electric car seen from the side" />
+  <img id="pl1" class="l plus" src="assets/afdc/plus.svg" alt="" />
+  <img id="pl2" class="l plus" src="assets/afdc/plus.svg" alt="" />
+  <img id="pl3" class="l plus" src="assets/afdc/plus.svg" alt="" />
+
+  <h2 id="wT" class="t">So, where does AFDC’s Data come from?</h2>
+  <p id="w1h" class="t">AFDC uses 3 methods:</p>
+  <div id="mr1" class="mrow t" data-m="api"><svg width="41" height="26.6" viewBox="0 0 152.08 98.74" aria-hidden="true"><rect x="136.59" y="40.27" width="15.49" height="18.21" rx="4.14" fill="#165724"/><rect width="141.06" height="98.74" rx="16.36" fill="#2bc19a"/><rect x="39.51" y="16.25" width="62.04" height="66.24" rx="5.52" fill="#fff"/><path d="M60.17 72.66L67.27 51.5H57.21L80.9 26.08L73.8 47.24H83.85L60.17 72.66Z" fill="#4d8e41"/></svg><p><b>1) Charging Network API:</b> Big charging companies are linked straight to the database. Their station info updates on its own every day.</p></div>
+  <div id="mr2" class="mrow t" data-m="csv"><svg width="41" height="26.6" viewBox="0 0 152.08 98.74" aria-hidden="true"><rect x="136.59" y="40.27" width="15.49" height="18.21" rx="4.14" fill="#885312"/><rect width="141.06" height="98.74" rx="16.36" fill="#fad984"/><rect x="39.51" y="16.25" width="62.04" height="66.24" rx="5.52" fill="#fff"/><path d="M60.17 72.66L67.27 51.5H57.21L80.9 26.08L73.8 47.24H83.85L60.17 72.66Z" fill="#f6b348"/></svg><p><b>2) Operator CSV Files:</b> Some companies send in a spreadsheet of their stations once in a while. Nothing changes until they send a new one.</p></div>
+  <div id="mr3" class="mrow t" data-m="man"><svg width="41" height="26.6" viewBox="0 0 152.08 98.74" aria-hidden="true"><rect x="136.59" y="40.27" width="15.49" height="18.21" rx="4.14" fill="#485f82"/><rect width="141.06" height="98.74" rx="16.36" fill="#8c99b5"/><rect x="39.51" y="16.25" width="62.04" height="66.24" rx="5.52" fill="#fff"/><path d="M60.17 72.66L67.27 51.5H57.21L80.9 26.08L73.8 47.24H83.85L60.17 72.66Z" fill="#2d3b4f"/></svg><p><b>3) Manual Collection:</b> Government staff look up the rest and check them by hand. It’s accurate but slow to update.</p></div>
+  <p id="cap1" class="t cap">Coordinate system: Cartesian
+LATCH (Type of Data): Category
+Scales: Categorical, Percent</p>
+  <p id="cap2" class="t cap">Coordinate system: Cartesian
+LATCH (Type of Data): Category, Hierarchy
+Scales: Categorical, Percent</p>
+  <p id="w2p" class="t wB">As of Q2 2024, approximately 63.8% of charging station records were updated daily through APIs provided by charging network operators. Records indicate that Tesla has also provided charging station data through APIs.<br /><br />Potentially, there could be a correlation between data collection methods and data quality and/or accuracy.</p>
+  <p id="w3p" class="t wB">Secondary sources such as Chargepoint and Tesla have their own data of charging stations, and they are transferred directly to AFDC’s database. In other words, AFDC is drawing most of their information from other companies:</p>
+  <div id="logos" class="l" style="width:0;height:0">
+    <div class="lg" data-n="0" style="left:189px;top:597px;width:169px;height:59px"><img src="assets/v3/logo-cp.webp" width="137" height="27" alt="ChargePoint" /></div>
+    <div class="lg" data-n="1" style="left:189px;top:668px;width:169px;height:80px"><img src="assets/v3/logo-tsc.webp" width="137" height="48" alt="Tesla Supercharger" /></div>
+    <div class="lg" data-n="2" style="left:189px;top:760px;width:171px;height:89px"><img src="assets/v3/logo-blink.webp" width="139" height="57" alt="Blink" /></div>
+    <div class="lg" data-n="3" style="left:385px;top:597px;width:169px;height:101px"><img src="assets/v3/logo-tdest.webp" width="137" height="69" alt="Tesla Destination Charging" /></div>
+    <div class="lg" data-n="4" style="left:411px;top:708px;width:118px;height:103px"><img src="assets/v3/logo-flo.webp" width="86" height="71" alt="FLO EV Charging" /></div>
+    <div class="lg" data-n="5" style="left:579px;top:597px;width:170px;height:69px"><img src="assets/v3/logo-loop.webp" width="138" height="37" alt="Loop EV Charging Network" /></div>
+    <div class="lg" data-n="6" style="left:579px;top:676px;width:170px;height:127px"><img src="assets/v3/logo-circuit.webp" width="138" height="95" alt="Circuit électrique" /></div>
+    <div class="lg" data-n="7" id="lgOther" style="left:579px;top:810px;width:178px;height:32px">Other 105 networks</div>
+  </div>
+
+  <svg id="waffle" class="l" viewBox="0 0 1920 1080" role="img" aria-label="100 batteries, one per percent of AFDC charging ports"></svg>
+  <p id="cT1" class="t cT">Data Collection Methods of AFDC</p>
+  <p id="cT2" class="t cT">Secondary Sources v.s. Manually Collected</p>
+  <div id="pA" class="pill t" data-m="api">API File</div>
+  <div id="pC" class="pill t" data-m="csv">CSV File</div>
+  <div id="pM" class="pill t" data-m="man">Manually</div>
+  <div id="bx1" class="t bx">63.8%</div>
+  <div id="bx2" class="t bx">30.3%</div>
+  <div id="bx3" class="t bx">5.9%</div>
+  <div id="cpWrap" class="l"><div id="cpBox" class="t bx nb"><img src="assets/v3/logo-cp.webp" width="137" height="27" alt="" /><span>30.7%</span></div></div>
+  <div id="hWrap" class="l"><div id="hBox" class="t bx nb" style="left:1040px;top:550px"></div></div>
 </div>
 <div id="spacer"></div>
+<button id="snd" type="button" aria-label="Sound on" aria-pressed="true">
+  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.6L12.5 5v14l-4.9-4.5H4z" fill="currentColor"/><path class="w1" d="M15.6 9.2a4 4 0 0 1 0 5.6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path class="w2" d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path class="x" d="M16 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+</button>
 
 <script src="vendor/gsap.min.js"></script>
-<script src="vendor/ScrollTrigger.min.js"></script>
 <script>
-{
-  gsap.registerPlugin(ScrollTrigger);
+(async () => {
   const $ = id => document.getElementById(id);
   const stage = $("stage"), bg = $("bg");
 
@@ -210,6 +369,9 @@
     stage.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
   }
   addEventListener("resize", fit); fit();
+  // word positions are measured, so the type has to be in before anything is built
+  await Promise.all(["600 64px", "700 64px", "300 76px", "800 20px", "500 24px", "400 24px"].map(f => document.fonts.load(f + ' "Public Sans"'))).catch(() => {});
+  await document.fonts.ready;
 
   /* ---------- states ---------- */
   const HID = { autoAlpha: 0, y: 22, filter: "blur(8px)" };
@@ -221,17 +383,129 @@
   const out = (at = 0, d = 0.6) => ({ ...OUT, ...T(at, d, "power2.in") });
   const cut = { autoAlpha: 0, ...T(0, 0.01, "none") };
 
+
+  /* ---------- the policy page: erase the order, type the DOE goal ---------- */
+  const TY = { e: 0, t: 0 };
+  const DOCS = {
+    dT1: [["Executive Order on Strengthening American Leadership in Clean Cars and Trucks"]],
+    dS1: [["bidenwhitehouse.archives.gov"]],
+    dB1: [["A little history:\n\n", 1], ["in 2021, President Biden ordered that 50% of new passenger cars and light trucks sold in 2030 be zero-emission, plug-in hybrids included."]],
+    dT2: [["Electric Vehicle Charging Infrastructure deployment under Bipartisan Infrastructure Law (BIL)"]],
+    dS2: [["Agency Priority Goal | Action Plan | FY 23 - Q4"]],
+    dB2: [["In 2023, DOE set itself an official target of 160,000 public charging ports by the end of that year. To check whether it hit the target, DOE counted the ports listed in AFDC.\n\nIn other words, AFDC’s numbers were the government’s measure of its own progress (the government used AFDC’s count to say it was “on track”.)"]],
+  };
+  const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const lenOf = id => DOCS[id].reduce((a, sg) => a + sg[0].length, 0);
+  function rich(id, n, caret) {
+    let out = "", left = n;
+    for (const [txt, bold] of DOCS[id]) { if (left <= 0) break; const part = esc(txt.slice(0, left)); out += bold ? `<b>${part}</b>` : part; left -= txt.length; }
+    return out + (caret ? '<i class="caret"></i>' : "");
+  }
+  const tyEls = Object.fromEntries(Object.keys(DOCS).map(id => [id, $(id)]));
+  const tyLast = {};
+  // windows inside the typing progress for each new field: title first, then the line under it, then the page body
+  const TYW = { dT2: [0, 0.42], dS2: [0.3, 0.55], dB2: [0.4, 1] };
+  function drawType() {
+    for (const id in DOCS) {
+      const L = lenOf(id);
+      let k;
+      if (id.endsWith("1")) k = 1 - TY.e;
+      else { const [a, b] = TYW[id]; k = clamp01((TY.t - a) / (b - a)); }
+      const n = Math.round(L * k), busy = k > 0 && k < 1 && (id.endsWith("1") ? TY.e > 0 : true);
+      const key = n + (busy ? "c" : "");
+      if (tyLast[id] !== key) { tyEls[id].innerHTML = rich(id, n, busy); tyLast[id] = key; }
+    }
+  }
+
+  /* ---------- part 2 setup ---------- */
+  const NS = "http://www.w3.org/2000/svg", waffle = $("waffle");
+  const COLS = [950, 1018, 1086, 1154, 1222, 1291, 1359, 1427, 1495, 1563];
+  const ROWS = [396, 441, 486, 532, 577, 622, 667, 712, 758, 803];
+  const CS = 57.9 / 152.08;
+  const PAL = { blue: ["#004a87", "#76bbff", "#2bc19a"], api: ["#165724", "#2bc19a", "#4d8e41"], csv: ["#885312", "#fad984", "#f6b348"],
+                man: ["#485f82", "#8c99b5", "#2d3b4f"], dark: ["#003f87", "#2440ad", "#245ab0"] };
+  const vars = c => ({ "--n": c[0], "--b": c[1], "--z": c[2] });
+  const method = i => i < 64 ? "api" : i < 94 ? "csv" : "man";
+  // shares of all ports (Manual included), largest-remainder rounding so the nine shares add up to 100.0
+  const NETS = [
+    { from: 0, n: 31, pct: "30.7%", logo: "logo-cp", name: "ChargePoint" },
+    { from: 31, n: 15, pct: "14.4%", logo: "logo-tsc", name: "Tesla Supercharger" },
+    { from: 46, n: 7, pct: "7.4%", logo: "logo-blink", name: "Blink" },
+    { from: 53, n: 5, pct: "5.4%", logo: "logo-tdest", name: "Tesla Destination" },
+    { from: 58, n: 4, pct: "4.2%", logo: "logo-flo", name: "FLO" },
+    { from: 62, n: 3, pct: "3.3%", logo: "logo-loop", name: "Loop" },
+    { from: 65, n: 3, pct: "2.7%", logo: "logo-circuit", name: "Circuit électrique" },
+    { from: 68, n: 26, pct: "26.0%", logo: null, name: "Other 105 networks" },
+  ];
+  const cells = [];
+  for (let i = 0; i < 100; i++) {
+    const c = Math.floor(i / 10), r = i % 10;   // filled column by column, top to bottom
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "cell" + (i < 94 ? " sec" : ""));
+    g.dataset.m = method(i);
+    g.innerHTML = `<g class="ci"><g transform="scale(${CS})"><rect class="n" x="136.59" y="40.27" width="15.49" height="18.21" rx="4.14"/><rect class="b" width="141.06" height="98.74" rx="16.36"/><rect x="39.51" y="16.25" width="62.04" height="66.24" rx="5.52" fill="#fff"/><path class="z" d="M60.17 72.66L67.27 51.5H57.21L80.9 26.08L73.8 47.24H83.85L60.17 72.66Z"/></g></g>`;
+    waffle.appendChild(g);
+    cells.push({ g, x: COLS[c], y: ROWS[r], c, r, i });
+  }
+  const lgs = [...document.querySelectorAll(".lg")];
+
+  // the question's words travel from the left-hand layout to the centred one
+  const qW = [...$("qL").querySelectorAll(".w")], qCw = [...$("qC").querySelectorAll(".w")];
+  const qD = qW.map((w, i) => ({ dx: 533 + qCw[i].offsetLeft - (100 + w.offsetLeft), dy: 465 + qCw[i].offsetTop - (134 + w.offsetTop),
+                                  right: 533 + qCw[i].offsetLeft + qCw[i].offsetWidth }));
+
+  /* charger → battery: one shape, drawn from a few numbers */
+  const M = { m: 0 };
+  const lerp = (a, b, k) => a + (b - a) * k, clamp01 = v => Math.max(0, Math.min(1, v));
+  const cg = id => $(id);
+  const cgBody = cg("cgBody"), cgFlat = cg("cgFlat"), cgSideL = cg("cgSideL"), cgSideR = cg("cgSideR"), cgScreen = cg("cgScreen"),
+        cgBolt = cg("cgBolt"), cgNub = cg("cgNub"), cgCable = cg("cgCable"), cgTrim = cg("cgTrim"), cgShadow = cg("cgShadow");
+  const f = v => v.toFixed(2);
+  function bodyPath(y0, y1, w, r) {
+    const L = 30, R = 171.06, a = 54.2 * (y1 - y0) / 332.22, ya = y0 + a, yb = y1 - a, yc = (y0 + y1) / 2, S = yc - ya;
+    return `M${f(L + r)} ${f(y0)}H${f(R - r)}Q${f(R)} ${f(y0)} ${f(R)} ${f(y0 + r)}V${f(ya)}` +
+      `C${f(R - .5524 * w)} ${f(ya)} ${f(R - w)} ${f(ya + .4477 * S)} ${f(R - w)} ${f(yc)}` +
+      `C${f(R - w)} ${f(yc + .5523 * S)} ${f(R - .5524 * w)} ${f(yb)} ${f(R)} ${f(yb)}` +
+      `V${f(y1 - r)}Q${f(R)} ${f(y1)} ${f(R - r)} ${f(y1)}H${f(L + r)}Q${f(L)} ${f(y1)} ${f(L)} ${f(y1 - r)}V${f(yb)}` +
+      `C${f(L + .5524 * w)} ${f(yb)} ${f(L + w)} ${f(yc + .5523 * S)} ${f(L + w)} ${f(yc)}` +
+      `C${f(L + w)} ${f(yc - .5523 * S)} ${f(L + .5524 * w)} ${f(ya)} ${f(L)} ${f(ya)}V${f(y0 + r)}Q${f(L)} ${f(y0)} ${f(L + r)} ${f(y0)}Z`;
+  }
+  function sidePath(y0, y1, w, right) {
+    const E = right ? 171.06 : 30, s = right ? -1 : 1, a = 54.2 * (y1 - y0) / 332.22, ya = y0 + a, yb = y1 - a, yc = (y0 + y1) / 2, S = yc - ya, k = .6824 * w;
+    return `M${f(E)} ${f(ya)}C${f(E + s * .5524 * w)} ${f(ya)} ${f(E + s * w)} ${f(ya + .4477 * S)} ${f(E + s * w)} ${f(yc)}` +
+      `C${f(E + s * w)} ${f(yc + .5523 * S)} ${f(E + s * .5524 * w)} ${f(yb)} ${f(E)} ${f(yb)}` +
+      `C${f(E + s * .4 * w)} ${f(yb - .1588 * S * 2)} ${f(E + s * k)} ${f(yc + .453 * S)} ${f(E + s * k)} ${f(yc)}` +
+      `C${f(E + s * k)} ${f(yc - .453 * S)} ${f(E + s * .4 * w)} ${f(ya + .1588 * S * 2)} ${f(E)} ${f(ya)}Z`;
+  }
+  let lastM = -1;
+  function drawChg() {
+    const m = M.m; if (m === lastM) return; lastM = m;
+    const y0 = lerp(0, 62, m), y1 = lerp(332.22, 160.74, m), w = lerp(27.08, 0, m), r = lerp(11.81, 16.36, m);
+    const d = bodyPath(y0, y1, w, r);
+    cgBody.setAttribute("d", d); cgFlat.setAttribute("d", d); cgFlat.style.opacity = clamp01((m - .2) / .6);
+    cgSideL.setAttribute("d", sidePath(y0, y1, w, false)); cgSideR.setAttribute("d", sidePath(y0, y1, w, true));
+    cgScreen.setAttribute("y", f(y0 + lerp(35.28, 16.25, m))); cgScreen.setAttribute("height", f(lerp(87.35, 66.24, m)));
+    cgBolt.setAttribute("transform", `translate(0 ${f(y0 + lerp(55.66, 26.08, m) - 55.66)})`);
+    cgNub.setAttribute("x", f(lerp(150, 166.59, clamp01((m - .45) / .55)))); cgNub.setAttribute("y", f(y0 + 40.27));
+    cgNub.style.opacity = clamp01((m - .45) / .2);
+    cgCable.style.opacity = clamp01(1 - m / .32);
+    cgTrim.style.opacity = clamp01(1 - m / .3);
+    cgShadow.style.opacity = clamp01(1 - m / .55);
+    cgShadow.setAttribute("cy", f(y1 - 5.7)); cgShadow.setAttribute("rx", f(lerp(94.5, 70, m)));
+  }
+  drawChg();
+
   // starting values for every layer; each step lists only what changes
   const BASE = {
     bg: { backgroundColor: "#101620" },
     road: ON, roadFade: ON,
     car: { y: -1900 },
     glow: OFF,
-    beam: { autoAlpha: 0, scaleX: 0.18, scaleY: 0.2, transformOrigin: "664px 19px" },
+    beam: { autoAlpha: 0, scaleX: 0.9, scaleY: 0.82, transformOrigin: "664px 19px" },
     flood: { autoAlpha: 0, y: 70 },
     yellow: OFF,
     tTitle: SHOW, tDate: SHOW, tS1: HID, tS2: HID,
-    tQ: { ...HID, x: 350, y: 262 + 22, scale: 0.8205, transformOrigin: "50% 50%" },
+    tQ: { ...HID, x: 350, y: 262 + 22, scale: 0.8205, transformOrigin: "50% 50%", color: "#e8ecf5" },
     desk: { autoAlpha: 0, scale: 1.06, x: -57.6, y: -32.4 },
     deskDim: ON, deskLit: OFF, tDesk: HID,
     spot: { autoAlpha: 0, scale: 0.85, rotation: -31 },
@@ -245,8 +519,13 @@
     docWrap: { autoAlpha: 0, x: -485, y: -30 },
     hlW1: OFF, hlW2: OFF, hlB1: { scaleX: 0 }, hlB2: { scaleX: 0 },
     peelP: { p: 0 },
-    docEO: OFF, docDOE: OFF,
+    docEO: OFF, TY: { e: 0, t: 0 },
     p1a: HID, p1b: HID, p2: HID, p3a: HID, p3b: HID,
+    rec1: { autoAlpha: 0, y: 36 }, rec2: { autoAlpha: 0, y: 36 }, rec3: { autoAlpha: 0, y: 36 }, gline: { autoAlpha: 1, scaleX: 0 },
+    carS: { x: 1900 }, chgG: { x: -640, y: 386, scale: 1, svgOrigin: "0 0" }, chgSvg: ON, M: { m: 0 },
+    pl1: { autoAlpha: 0, scale: 0, rotation: -90, transformOrigin: "50% 50%" }, pl2: { autoAlpha: 0, scale: 0, rotation: -90, transformOrigin: "50% 50%" }, pl3: { autoAlpha: 0, scale: 0, rotation: -90, transformOrigin: "50% 50%" },
+    wT: HID, w1h: HID, mr1: HID, mr2: HID, mr3: HID, cap1: HID, cap2: HID, cT1: HID, cT2: HID, pA: HID, pC: HID, pM: HID,
+    w2p: HID, w3p: HID, bx1: { ...HID, scale: .94 }, bx2: { ...HID, scale: .94 }, bx3: { ...HID, scale: .94 }, cpBox: { ...HID, scale: .94 },
   };
 
   /* hold = how long (timeline seconds) the finished state stays put while you keep scrolling.
@@ -258,33 +537,35 @@
         car: { y: 0, ...T(0.1, 2.4, "power2.out") },
         tS1: show(1.7) } },
     { name: "the question spreads", hold: 1.0, to: { tS2: show(0.1) } },
-    // one continuous expansion: headlights on → widen → flood → yellow
-    { name: "headlights", hold: 1.4, to: {
-        glow: { autoAlpha: 1, ...T(0, 0.5, "power1.out") },
-        beam: { scaleX: 1.75, scaleY: 1.5, ...T(0, 4.6, "none") },
-        flood: { autoAlpha: 1, y: 0, ...T(2.2, 1.9, "none") },
-        yellow: { autoAlpha: 1, ...T(3.5, 1.2, "power1.inOut") },
-        bg: { backgroundColor: "#fec81c", ...T(3.7, 1.0) } },
+    // the big question is already on the road before any light comes on
+    { name: "the question", hold: 1.0, to: {
+        tS1: { autoAlpha: 0.4, ...T(0, 0.7, "none") }, tS2: { autoAlpha: 0.4, ...T(0, 0.7, "none") },
+        tQ: { autoAlpha: 1, y: 262, filter: "blur(0px)", ...T(0.3, 1.0, "power3.out") } } },
+    // plays through on one scroll: lights on at a fixed spread, a beat, then the beam opens into the flood and the yellow
+    { name: "headlights", auto: true, hold: 1.2, to: {
+        glow: { autoAlpha: 1, ...T(0, 0.25, "power1.out") },
+        beam: { scaleX: 3.3, scaleY: 1.18, ...T(0.95, 1.5, "power1.inOut") },
+        flood: { autoAlpha: 1, y: 0, ...T(1.45, 1.1, "power1.inOut") },
+        yellow: { autoAlpha: 1, ...T(2.45, 0.9, "power1.inOut") },
+        bg: { backgroundColor: "#fec81c", ...T(2.6, 0.8) },
+        tS1: { ...OUT, ...T(0.35, 0.7, "power2.in") }, tS2: { ...OUT, ...T(0.4, 0.7, "power2.in") } },
       fx(tl, t0) {
-        tl.to("#beam", { autoAlpha: 1, duration: 0.6, ease: "power1.out" }, t0);
-        tl.to("#beam", { autoAlpha: 0, duration: 1.6, ease: "none" }, t0 + 3.0);
-        tl.to(["#tS1", "#tS2"], { autoAlpha: 0.65, duration: 0.6, ease: "none" }, t0 + 0.2);
-        tl.to(["#tS1", "#tS2"], { ...OUT, duration: 0.7, ease: "power2.in", stagger: 0.05 }, t0 + 1.2);
-        tl.to("#tQ", { autoAlpha: 1, y: 262, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, t0 + 1.9);
-        tl.to("#tQ", { x: 0, y: 0, scale: 1, duration: 1.3, ease: "power2.inOut" }, t0 + 3.5);
+        tl.fromTo("#beam", { autoAlpha: 0 }, { keyframes: [ { autoAlpha: 0.55, duration: 0.05 }, { autoAlpha: 0.2, duration: 0.06 }, { autoAlpha: 1, duration: 0.14 } ], ease: "none" }, t0);
+        tl.to("#beam", { autoAlpha: 0, duration: 0.8, ease: "power1.in" }, t0 + 1.9);
+        tl.to("#tQ", { color: "#000000", duration: 0.6, ease: "power1.inOut" }, t0 + 1.65);   // dark once the flood reaches it
+        tl.to("#tQ", { x: 0, y: 0, scale: 1, duration: 1.2, ease: "power2.inOut" }, t0 + 2.75);
       } },
     { name: "the desk", hold: 1.0, to: {
-        yellow: { autoAlpha: 0, ...T(0.35, 0.4, "power1.in") },
         tQ: { ...OUT, ...T(0, 0.55, "power2.in") },
         road: cut, roadFade: cut, car: cut, glow: cut, flood: cut,
-        desk: { scale: 1, x: 0, y: 0, ...T(0.8, 1.6, "power2.out") },
-        tDesk: show(1.4, 1.1) },
-      fx(tl, t0) {
-        tl.to(bg, { backgroundColor: "#101620", duration: 0.5, ease: "none" }, t0 + 0.2);
-        tl.to(bg, { backgroundColor: "#5e5e5e", duration: 0.8, ease: "none" }, t0 + 1.0);
-        tl.to("#desk", { autoAlpha: 1, duration: 0.9, ease: "power1.inOut" }, t0 + 0.8);
+        desk: { scale: 1, x: 0, y: 0, ...T(0.5, 1.8, "power2.out") },
+        tDesk: show(1.3, 1.1) },
+      fx(tl, t0) {   // the desk (and its bleed) dissolves straight over the yellow, so no other colour shows in between
+        tl.to("#desk", { autoAlpha: 1, duration: 0.9, ease: "power1.inOut" }, t0 + 0.45);
+        tl.to("#yellow", { autoAlpha: 0, duration: 0.01, ease: "none" }, t0 + 1.4);
+        tl.to(bg, { backgroundColor: "#5e5e5e", duration: 0.01, ease: "none" }, t0 + 1.4);
       } },
-    { name: "the lamp flickers on", hold: 0.8, to: { tDesk: out(0, 0.6) },
+    { name: "the lamp flickers on", auto: true, hold: 1.0, to: { tDesk: out(0, 0.5) },
       fx(tl, t0) { tl.fromTo("#deskLit", { autoAlpha: 0 }, { keyframes: [ { autoAlpha: 0.75, duration: 0.07 }, { autoAlpha: 0.08, duration: 0.09 }, { autoAlpha: 0.9, duration: 0.06 }, { autoAlpha: 0.3, duration: 0.12 }, { autoAlpha: 1, duration: 0.5 } ], ease: "none" }, t0 + 0.2); } },
     { name: "zoom into the podcast", hold: 1.4, to: {
         bg: { backgroundColor: "#101620", ...T(0.9, 0.9) },
@@ -329,9 +610,71 @@
         peelP: { p: 1, ...T(0, 2.4, "power1.inOut") },
         p2: { ...OUT, ...T(0.5, 0.9, "power1.in") },
         p3a: show(1.5, 1.0) } },
-    { name: "160,000 ports", hold: 1.6, to: { p3b: show(0.5) },
-      fx(tl, t0) {   // same page, same spot: only the words change, with a flicker
-        tl.fromTo("#docDOE", { autoAlpha: 0 }, { keyframes: [ { autoAlpha: 0.85, duration: 0.06 }, { autoAlpha: 0.05, duration: 0.08 }, { autoAlpha: 0.7, duration: 0.05 }, { autoAlpha: 0.15, duration: 0.1 }, { autoAlpha: 1, duration: 0.3 } ], ease: "none" }, t0 + 0.05);
+    // same page, same spot: the old words are erased and the new ones typed in, on one scroll
+    { name: "160,000 ports", auto: true, hold: 1.6, to: {
+        p3b: show(0.4),
+        TY: { e: 1, ...T(0.15, 0.85, "none") } },
+      fx(tl, t0) { tl.to(TY, { t: 1, duration: 2.6, ease: "none" }, t0 + 1.15); } },
+    /* ---------- part 2 · where AFDC's data comes from ---------- */
+    { name: "from pages to records", hold: 1.2, to: {
+        p3a: out(), p3b: out(0.05),
+        docEO: { autoAlpha: 0.07, ...T(0.15, 1.1, "power1.inOut") },
+        bg: { backgroundColor: "#ffffff", ...T(0.2, 1.0) },
+        gline: { scaleX: 1, ...T(0.7, 0.9, "power3.inOut") },
+        rec1: { autoAlpha: 1, y: 0, ...T(1.0, 0.8, "power3.out") }, rec2: { autoAlpha: 1, y: 0, ...T(1.15, 0.8, "power3.out") }, rec3: { autoAlpha: 1, y: 0, ...T(1.3, 0.8, "power3.out") } },
+      fx(tl, t0) { tl.to(qW, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power3.out", stagger: 0.06 }, t0 + 0.5); } },
+    { name: "the question moves to the centre", hold: 0.8, to: {
+        rec1: { autoAlpha: 0, y: 24, ...T(0, 0.55, "power2.in") }, rec2: { autoAlpha: 0, y: 24, ...T(0.06, 0.55, "power2.in") }, rec3: { autoAlpha: 0, y: 24, ...T(0.12, 0.55, "power2.in") },
+        gline: { scaleX: 0, ...T(0.25, 0.6, "power2.in") },
+        docEO: { autoAlpha: 0, ...T(0, 0.7) } },
+      fx(tl, t0) {
+        // both lines keep their words, so each line slides as one piece; the lower line leads so the two never touch
+        qW.forEach((w, i) => tl.to(w, { x: qD[i].dx, y: qD[i].dy, duration: 1.5, ease: "power3.inOut" }, t0 + 0.35 + (i >= 5 ? 0 : 0.1)));
+        tl.to([qW[5], qW[6]], { color: "#75bbff", duration: 0.8, ease: "none" }, t0 + 1.0);
+      } },
+    { name: "a car drives in", hold: 0.8, to: { carS: { x: 0, ...T(0, 2.6, "power2.out") } },
+      fx(tl, t0) {   // each word dissolves as the car's nose passes it
+        qW.forEach((w, i) => {
+          const p = 1 - Math.sqrt(Math.max(0, (qD[i].right - 60 - 452) / 1900));
+          tl.to(w, { autoAlpha: 0, filter: "blur(6px)", duration: 0.4, ease: "power1.in" }, t0 + p * 2.6 - 0.1);
+        });
+      } },
+    { name: "a charger rolls up", hold: 0.6, to: { chgG: { x: 1157, ...T(0, 2.0, "power2.inOut") } } },
+    { name: "charging", hold: 1.0, to: { chgG: { x: 1217, y: 411, ...T(0, 0.7, "power2.out") } },
+      fx(tl, t0) {
+        tl.to(["#pl1", "#pl3", "#pl2"], { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.7, ease: "back.out(2.2)", stagger: 0.2 }, t0 + 0.6);
+        tl.to(["#pl1", "#pl3", "#pl2"], { keyframes: [{ scale: 0.8, duration: 0.3 }, { scale: 1, duration: 0.3 }], ease: "sine.inOut", stagger: 0.15 }, t0 + 1.5);
+      } },
+    { name: "the car drives off", hold: 0.4, to: { carS: { x: -2000, ...T(0, 1.8, "power2.in") } },
+      fx(tl, t0) { tl.to(["#pl1", "#pl2", "#pl3"], { autoAlpha: 0, y: -40, duration: 0.6, ease: "power1.in", stagger: 0.05 }, t0); } },
+    { name: "the charger becomes a battery", hold: 0.5, to: { M: { m: 1, ...T(0, 1.7, "power2.inOut") } } },
+    { name: "the battery fills the chart", hold: 0.8, to: { chgG: { x: 1563 - 30 * CS, y: 803 - 62 * CS, scale: CS, ...T(0, 1.3, "power2.inOut") } },
+      fx(tl, t0) {
+        tl.to("#chgSvg", { autoAlpha: 0, duration: 0.01, ease: "none" }, t0 + 1.3);
+        cells.forEach(c => {
+          if (c.i === 99) { tl.to(c.g, { autoAlpha: 1, duration: 0.01, ease: "none" }, t0 + 1.3); return; }
+          const d = Math.hypot(9 - c.c, 9 - c.r);
+          tl.to(c.g, { x: c.x, y: c.y, scale: 1, autoAlpha: 1, duration: 0.95, ease: "power3.out" }, t0 + 1.0 + d * 0.075);
+        });
+      } },
+    { name: "AFDC uses 3 methods", hold: 1.6, to: {
+        wT: show(0.1), w1h: show(0.4), mr1: show(0.7), mr2: show(0.85), mr3: show(1.0), cap1: show(1.2),
+        cT1: show(0.5), pA: show(1.3, 0.8), pC: show(1.4, 0.8), pM: show(1.5, 0.8) },
+      fx(tl, t0) { cells.forEach(c => tl.to(c.g, { ...vars(PAL[method(c.i)]), duration: 0.5, ease: "none" }, t0 + 0.3 + c.i * 0.012)); } },
+    { name: "the numbers", hold: 1.6, to: {
+        w1h: out(), mr1: out(0.05), mr2: out(0.1), mr3: out(0.15), cap1: out(0.15),
+        w2p: show(0.6), cap2: show(0.8),
+        pA: { autoAlpha: 0.45, ...T(0.2, 0.6) }, pC: { autoAlpha: 0.45, ...T(0.2, 0.6) }, pM: { autoAlpha: 0.45, ...T(0.2, 0.6) },
+        bx1: { ...SHOW, scale: 1, ...T(0.7, 0.9, "power3.out") }, bx2: { ...SHOW, scale: 1, ...T(0.85, 0.9, "power3.out") }, bx3: { ...SHOW, scale: 1, ...T(1.0, 0.9, "power3.out") } },
+      fx(tl, t0) { tl.to(cells.map(c => c.g), { autoAlpha: 0.45, duration: 0.6, ease: "none" }, t0 + 0.2); } },
+    { name: "secondary sources", hold: 2.2, to: {
+        w2p: out(), bx1: out(0.05), bx2: out(0.1), cT1: out(0.1), pA: out(0.1), pC: out(0.15),
+        cT2: show(0.5), w3p: show(0.6), cap2: { y: 36, ...T(0.3, 0.8) },
+        cpBox: { ...SHOW, scale: 1, ...T(2.3, 0.9, "power3.out") } },
+      fx(tl, t0) {
+        tl.to(lgs, { ...SHOW, duration: 0.8, ease: "power3.out", stagger: 0.07 }, t0 + 1.0);
+        cells.filter(c => c.i < 94).forEach(c => tl.to(c.g, { ...vars(PAL.blue), autoAlpha: 1, duration: 0.5, ease: "none" }, t0 + 0.3 + c.i * 0.008));
+        cells.filter(c => c.i < 31).forEach(c => tl.to(c.g, { ...vars(PAL.dark), duration: 0.45, ease: "none" }, t0 + 1.9 + c.i * 0.018));
       } },
   ];
 
@@ -366,9 +709,13 @@
   }
 
   /* ---------- one timeline from the steps ---------- */
-  const target = k => k === "bg" ? bg : k === "peelP" ? peelP : $(k);
+  const target = k => k === "bg" ? bg : k === "peelP" ? peelP : k === "M" ? M : k === "TY" ? TY : $(k);
   const strip = p => { const o = { ...p }; delete o._t; return o; };
   for (const k in BASE) gsap.set(target(k), strip(BASE[k]));
+  gsap.set(qW, HID);
+  gsap.set(lgs, HID);
+  cells.forEach(c => gsap.set(c.g, c.i === 99 ? { x: c.x, y: c.y, scale: 1, autoAlpha: 0, transformOrigin: "50% 50%", ...vars(PAL.blue) }
+                                             : { x: 1563, y: 803, scale: 0.25, autoAlpha: 0, transformOrigin: "50% 50%", ...vars(PAL.blue) }));
   const master = gsap.timeline({ paused: true, defaults: { immediateRender: false } });
   const labels = [];
   let t = 0;
@@ -390,46 +737,202 @@
   master.to({}, { duration: 0.01 }, t);   // keep the last hold
   labels.push(t);
 
-  /* ---------- scroll drives the timeline ---------- */
-  const spacer = $("spacer");
+  /* ---------- scroll → time ----------
+     Most steps scrub with the scroll. A step marked `auto` takes no scroll distance of its own:
+     crossing it plays it through at its natural speed while input is held, then scrubbing resumes. */
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  const spacer = $("spacer"), DUR = master.duration();
+  const I = name => STEPS.findIndex(s => s.name === name);
   const pxPerSec = () => Math.max(260, innerHeight * 0.42);
-  const sizeSpacer = () => { spacer.style.height = (master.duration() * pxPerSec() + innerHeight) + "px"; };
+  let pps = pxPerSec(), SEG = [];
+  (function buildSegs() {
+    let prev = 0;
+    STEPS.forEach((st, i) => { if (st.auto) { SEG.push({ t0: prev, t1: labels[i] }); SEG.push({ t0: labels[i], t1: st.end, auto: true, i }); prev = st.end; } });
+    SEG.push({ t0: prev, t1: DUR });
+  })();
+  function timeToScroll(tm) {
+    let y = 0;
+    for (const g of SEG) { if (g.auto) continue; if (tm <= g.t0) break; y += (Math.min(tm, g.t1) - g.t0) * pps; }
+    return y;
+  }
+  function scrollToTime(y) {
+    for (const g of SEG) { if (g.auto) continue; const len = (g.t1 - g.t0) * pps; if (y <= len) return g.t0 + y / pps; y -= len; }
+    return DUR;
+  }
+  const sizeSpacer = () => { pps = pxPerSec(); spacer.style.height = (timeToScroll(DUR) + innerHeight) + "px"; };
   sizeSpacer();
-  ScrollTrigger.create({ trigger: spacer, start: "top top", end: () => "+=" + master.duration() * pxPerSec(), scrub: 1.1, animation: master, invalidateOnRefresh: false });
-  addEventListener("resize", () => { sizeSpacer(); ScrollTrigger.refresh(); });
 
-  /* ---------- ambient: the road keeps moving, audio follows the episode ---------- */
+  // holding input while a step plays through
+  let locked = false, lockY = 0, unlockTimer = 0;
+  const KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"]);
+  const block = e => { if (locked) e.preventDefault(); };
+  addEventListener("wheel", block, { passive: false });
+  addEventListener("touchmove", block, { passive: false });
+  addEventListener("keydown", e => { if (locked && KEYS.has(e.key)) e.preventDefault(); });
+  addEventListener("scroll", () => { if (locked && Math.abs(scrollY - lockY) > 1) window.scrollTo(0, lockY); });
+
+  let cur = 0, play = null, lastNow = performance.now(), frozen = false;
+  function autoAhead(a, b) {
+    if (b > a) return SEG.find(g => g.auto && g.t0 >= a - 1e-6 && g.t0 < b);
+    for (let k = SEG.length - 1; k >= 0; k--) { const g = SEG[k]; if (g.auto && g.t1 <= a + 1e-6 && g.t1 > b) return g; }
+    return null;
+  }
+  function startPlay(g, dir) {
+    play = { g, dir, to: dir > 0 ? g.t1 : g.t0, speed: dir > 0 ? 1 : 1.8 };
+    lockY = Math.max(0, timeToScroll(g.t0) + dir * 2);
+    locked = true; clearTimeout(unlockTimer);
+    window.scrollTo(0, lockY);
+    onAuto(STEPS[g.i].name, dir);
+  }
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
+    if (frozen) { requestAnimationFrame(tick); return; }
+    if (play) {
+      cur += play.dir * dt * play.speed;
+      if (play.dir > 0 ? cur >= play.to : cur <= play.to) {
+        cur = play.to; play = null;
+        unlockTimer = setTimeout(() => { locked = false; }, 220);
+      }
+    } else if (!locked) {
+      const target = scrollToTime(scrollY);
+      if (Math.abs(target - cur) > 1e-4) {
+        const g = autoAhead(cur, target), goal = g ? (target > cur ? g.t0 : g.t1) : target;
+        if (g && Math.abs(goal - cur) < 1e-3) startPlay(g, target > cur ? 1 : -1);
+        else {
+          let step = (goal - cur) * (1 - Math.exp(-dt / 0.32));
+          const minStep = (g ? 1.4 : 0.04) * dt;
+          if (Math.abs(step) < minStep) step = Math.sign(goal - cur) * Math.min(minStep, Math.abs(goal - cur));
+          cur += step;
+        }
+      }
+    }
+    if (Math.abs(master.time() - cur) > 1e-7) master.time(cur);
+    requestAnimationFrame(tick);
+  }
+  addEventListener("resize", () => { const tm = cur; sizeSpacer(); if (!locked) window.scrollTo(0, timeToScroll(tm)); });
+
+  /* ---------- sound: podcast episodes follow the player; the lamp clicks and hums ---------- */
   const audio = new Audio(); audio.preload = "none";
-  const epAt = time => { for (let e = 1; e <= 3; e++) { if (time >= STEPS[5 + e].end - 0.6 && time < labels[6 + e] + 0.6) return e; } return 0; };
-  let lastEp = 0, dashOn = null;
+  const iZoom = I("zoom into the podcast"), iFolder = I("the folder"), iDesk = I("the desk");
+  const epAt = time => { for (let e = 1; e <= 3; e++) { if (time >= STEPS[iZoom + e - 1].end - 0.6 && time < labels[iZoom + e] + 0.6) return e; } return 0; };
+  let soundOn = true, actx = null, playingEp = 0, heldEp = 0, startedAt = 0;
+  const sndBtn = $("snd");
+  function syncAudio(ep) {
+    const want = soundOn && ep && ep !== heldEp ? ep : 0;
+    if (want === playingEp) return;
+    playingEp = want;
+    if (!want) { audio.pause(); return; }
+    const src = `assets/audio/podcast-${want}.mp3`;
+    if (!audio.src.endsWith(src)) { audio.src = src; }
+    startedAt = performance.now();
+    audio.play().catch(() => { playingEp = 0; });   // blocked until the first click or key press
+  }
+  function unlock() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    if (actx && actx.state === "suspended") actx.resume();
+    syncAudio(epAt(master.time()));
+  }
+  addEventListener("pointerdown", unlock); addEventListener("keydown", unlock);
+  sndBtn.addEventListener("click", () => {
+    soundOn = !soundOn; sndBtn.setAttribute("aria-pressed", soundOn); sndBtn.setAttribute("aria-label", soundOn ? "Sound on" : "Sound off");
+    playingEp = -1; syncAudio(soundOn ? epAt(master.time()) : 0);
+  });
+  function lampSound() {
+    if (!soundOn || !actx || actx.state !== "running") return;
+    const t0 = actx.currentTime + 0.02, out = actx.createGain(); out.gain.value = 0.5; out.connect(actx.destination);
+    const noise = actx.createBuffer(1, actx.sampleRate * 0.05, actx.sampleRate), d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
+    const tick = (at, level) => { const n = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+      n.buffer = noise; f.type = "bandpass"; f.frequency.value = 2400; f.Q.value = 0.8; g.gain.value = level; n.connect(f).connect(g).connect(out); n.start(at); };
+    tick(t0, 0.9);                                   // the switch
+    const hum = actx.createOscillator(), lp = actx.createBiquadFilter(), hg = actx.createGain();
+    hum.type = "sawtooth"; hum.frequency.value = 120; lp.type = "lowpass"; lp.frequency.value = 700; hg.gain.value = 0;
+    hum.connect(lp).connect(hg).connect(out);
+    // follows the light: on, off, on, dim, on, then settles into a faint hum that fades
+    [[0.2, 0.05], [0.27, 0.004], [0.36, 0.06], [0.42, 0.02], [0.54, 0.045]].forEach(([at, v]) => { hg.gain.setValueAtTime(v, t0 + at); tick(t0 + at, v * 4); });
+    hg.gain.setTargetAtTime(0, t0 + 0.9, 0.35);
+    hum.start(t0); hum.stop(t0 + 2.6);
+  }
+  function onAuto(name, dir) { if (name === "the lamp flickers on" && dir > 0) lampSound(); }
+
+  /* ---------- ambient: the road keeps moving; drawn layers follow the timeline ---------- */
+  let dashOn = null;
   function ambient() {
     const time = master.time();
-    const on = time > labels[1] + 0.15 && time < labels[4] + 0.5;
+    const on = time > labels[1] + 0.15 && time < labels[iDesk] + 0.5;
     if (on !== dashOn) { $("roadDash").classList.toggle("run", on); dashOn = on; }
     const ep = epAt(time);
-    if (ep !== lastEp) {
-      if (!ep) audio.pause();
-      else if (!audio.paused) { audio.src = `assets/audio/podcast-${ep}.mp3`; audio.play().catch(() => {}); }
-      lastEp = ep;
-    }
+    if (ep !== heldEp) heldEp = 0;   // pausing holds only the episode you paused
+    syncAudio(ep);
     drawPeel();
+    drawType();
+    drawChg();
+    hoverWindows(time);
   }
   master.eventCallback("onUpdate", ambient);
-  const scrollToStep = i => window.scrollTo({ top: (STEPS[i].end + 0.05) * pxPerSec(), behavior: "smooth" });
+
+  /* ---------- hover: methods on the first chart, networks on the third ---------- */
+  const S = i => STEPS.findIndex(s => s.name === i);
+  const iM = S("AFDC uses 3 methods"), iL = S("secondary sources");
+  let mOn = null, lOn = -1, hmOn = null, hlOn = null;
+  function setM(m) {
+    if (m === mOn) return; mOn = m;
+    stage.classList.toggle("mOn", !!m); waffle.classList.toggle("mdim", !!m);
+    cells.forEach(c => c.g.classList.toggle("mon", !!m && c.g.dataset.m === m));
+    document.querySelectorAll(".mrow, .pill").forEach(e => e.classList.toggle("on", !!m && e.dataset.m === m));
+  }
+  const hBox = $("hBox");
+  function setL(n) {
+    if (n === lOn) return; lOn = n; const on = n >= 0;
+    stage.classList.toggle("lh", on); waffle.classList.toggle("lhov", on); $("logos").classList.toggle("on", on);
+    lgs.forEach(l => l.classList.toggle("on", on && +l.dataset.n === n));
+    if (!on) { cells.forEach(c => c.g.classList.remove("lon")); return; }
+    const net = NETS[n], mine = cells.filter(c => c.i >= net.from && c.i < net.from + net.n);
+    cells.forEach(c => c.g.classList.toggle("lon", mine.includes(c)));
+    hBox.innerHTML = (net.logo ? `<img src="assets/v3/${net.logo}.webp" alt="" />` : `<em>${net.name}</em>`) + `<span>${net.pct}</span>`;
+    hBox.setAttribute("aria-label", `${net.name}: ${net.pct} of all ports`);
+    const w = hBox.offsetWidth, h = hBox.offsetHeight;
+    let x, y;
+    if (n === 0) { x = 1040; y = 550; }
+    else {
+      const maxC = Math.max(...mine.map(c => c.x)), minC = Math.min(...mine.map(c => c.x));
+      const my = mine.reduce((a, c) => a + c.y, 0) / mine.length + 19;
+      x = maxC + 58 + 16 + w <= 1700 ? maxC + 58 + 16 : minC - 16 - w;
+      y = Math.max(380, Math.min(860 - h, my - h / 2));
+    }
+    gsap.set(hBox, { left: x, top: y });
+  }
+  function hoverWindows(time) {
+    const hm = time > STEPS[iM].end - 0.3 && time < labels[iM + 1] + 0.3;
+    const hl = time > STEPS[iL].end - 0.3;
+    if (hm !== hmOn) { stage.classList.toggle("hm", hm); hmOn = hm; if (!hm) setM(null); }
+    if (hl !== hlOn) { stage.classList.toggle("hl", hl); hlOn = hl; if (!hl) setL(-1); }
+  }
+  stage.addEventListener("pointerover", e => {
+    if (hmOn) { const el = e.target.closest("[data-m]"); setM(el ? el.dataset.m : null); }
+    if (hlOn) { const el = e.target.closest(".lg"); setL(el ? +el.dataset.n : -1); }
+  });
+  document.addEventListener("pointerleave", () => { setM(null); setL(-1); });
+  const scrollToStep = i => window.scrollTo({ top: timeToScroll(STEPS[i].end + 0.05), behavior: "smooth" });
   $("playBtn").addEventListener("click", () => {
     const ep = epAt(master.time()); if (!ep) return;
-    const src = `assets/audio/podcast-${ep}.mp3`;
-    if (!audio.src.endsWith(src)) { audio.src = src; audio.currentTime = 0; }
-    audio.paused ? audio.play().catch(() => {}) : audio.pause();
+    if (performance.now() - startedAt < 400) return;   // the same click just started it
+    if (playingEp === ep && !audio.paused) { heldEp = ep; syncAudio(ep); }
+    else { heldEp = 0; soundOn = true; sndBtn.setAttribute("aria-pressed", true); playingEp = -1; syncAudio(ep); }
   });
-  $("nextBtn").addEventListener("click", () => { const ep = epAt(master.time()); if (ep) scrollToStep(ep < 3 ? 6 + ep : 9); });
-  $("prevBtn").addEventListener("click", () => { const ep = epAt(master.time()); if (ep > 1) scrollToStep(4 + ep); });
+  $("nextBtn").addEventListener("click", () => { const ep = epAt(master.time()); if (ep) scrollToStep(ep < 3 ? iZoom + ep : iFolder); });
+  $("prevBtn").addEventListener("click", () => { const ep = epAt(master.time()); if (ep > 1) scrollToStep(iZoom + ep - 2); });
 
   /* review helper: open with #7 to land on the finished state of step 7 */
   const h = parseInt(location.hash.slice(1), 10);
-  if (h > 0 && h < STEPS.length) requestAnimationFrame(() => window.scrollTo(0, (STEPS[h].end + 0.05) * pxPerSec()));
-  window.__story = { master, labels, STEPS, pxPerSec };
-}
+  if (h > 0 && h < STEPS.length) window.scrollTo(0, timeToScroll(STEPS[h].end + 0.05));
+  cur = scrollToTime(scrollY); master.time(cur);
+  stage.style.visibility = "visible";
+  ambient();
+  requestAnimationFrame(tick);
+  window.__story = { master, labels, STEPS, pxPerSec, cells, timeToScroll, scrollToTime, get cur() { return cur; },
+    jump(tm) { frozen = true; window.scrollTo(0, timeToScroll(tm)); cur = tm; master.time(tm); } };   // review only: pins a moment
+})();
 </script>
 </body>
 </html>
