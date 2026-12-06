@@ -136,7 +136,7 @@
   .nb span { display: block; line-height: 120px; height: 120px; }
   .nb em { display: block; font-size: 20px; line-height: 27px; font-weight: 700; color: #0065aa; }
   #cpBox { left: 1040px; top: 550px; width: 229px; }
-  #cpWrap, #hWrap { transition: opacity .3s ease; }
+  #hWrap { transition: opacity .3s ease; }
   #hWrap { opacity: 0; }
   .lg { position: absolute; border-radius: 20px; display: flex; align-items: center; justify-content: center; cursor: default;
         transition: background-color .3s ease, opacity .3s ease; }
@@ -152,8 +152,11 @@
   #stage.mOn .mrow:not(.on), #stage.mOn .pill:not(.on) { opacity: .3; }
   #waffle.lhov .cell.sec .n { fill: #004a87; } #waffle.lhov .cell.sec .b { fill: #76bbff; } #waffle.lhov .cell.sec .z { fill: #2bc19a; }
   #waffle.lhov .cell.sec.lon .n { fill: #003f87; } #waffle.lhov .cell.sec.lon .b { fill: #2440ad; } #waffle.lhov .cell.sec.lon .z { fill: #245ab0; }
-  #stage.lh #cpWrap { opacity: 0; } #stage.lh #hWrap { opacity: 1; }
-  #hWrap, #cpWrap { pointer-events: none; }
+  #stage.lh #hWrap { opacity: 1; }
+  #hWrap, #cursor { pointer-events: none; }
+  #cursor { opacity: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+  #wave { position: absolute; left: 1086px; top: 466px; width: 302px; height: 80px; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+  #wave.on { opacity: 1; }
   #waffle.lhov .cell .n, #waffle.lhov .cell .b, #waffle.lhov .cell .z { transition: fill .3s ease; }
 
   /* typed page text */
@@ -327,7 +330,7 @@ Scales: Categorical, Percent</p>
   <p id="cap2" class="t cap">Coordinate system: Cartesian
 LATCH (Type of Data): Category, Hierarchy
 Scales: Categorical, Percent</p>
-  <p id="w2p" class="t wB">As of Q2 2024, approximately 63.8% of charging station records were updated daily through APIs provided by charging network operators. Records indicate that Tesla has also provided charging station data through APIs.<br /><br />Potentially, there could be a correlation between data collection methods and data quality and/or accuracy.</p>
+  <p id="w2p" class="t wB">As of Q2 2024, approximately 63.8% of charging station records were updated daily through APIs provided by charging network operators.<br /><br />Potentially, there could be a correlation between data collection methods and data quality and/or accuracy.</p>
   <p id="w3p" class="t wB">Secondary sources such as Chargepoint and Tesla have their own data of charging stations, and they are transferred directly to AFDC’s database. In other words, AFDC is drawing most of their information from other companies:</p>
   <div id="logos" class="l" style="width:0;height:0">
     <div class="lg" data-n="0" style="left:189px;top:597px;width:169px;height:59px"><img src="assets/v3/logo-cp.webp" width="137" height="27" alt="ChargePoint" /></div>
@@ -349,8 +352,9 @@ Scales: Categorical, Percent</p>
   <div id="bx1" class="t bx">63.8%</div>
   <div id="bx2" class="t bx">30.3%</div>
   <div id="bx3" class="t bx">5.9%</div>
-  <div id="cpWrap" class="l"><div id="cpBox" class="t bx nb"><img src="assets/v3/logo-cp.webp" width="137" height="27" alt="" /><span>30.7%</span></div></div>
   <div id="hWrap" class="l"><div id="hBox" class="t bx nb" style="left:1040px;top:550px"></div></div>
+  <svg id="cursor" class="l" width="30" height="42" viewBox="0 0 30 42" aria-hidden="true"><path d="M2 2v31.5l8.2-7.6 5.3 12.4 5.6-2.4-5.3-12.2H27z" fill="#101620" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>
+  <canvas id="wave" width="604" height="160" aria-hidden="true"></canvas>
 </div>
 <div id="spacer"></div>
 <button id="snd" type="button" aria-label="Sound on" aria-pressed="true">
@@ -501,11 +505,11 @@ Scales: Categorical, Percent</p>
     road: ON, roadFade: ON,
     car: { y: -1900 },
     glow: OFF,
-    beam: { autoAlpha: 0, scaleX: 0.9, scaleY: 0.82, transformOrigin: "664px 19px" },
+    beam: { autoAlpha: 0, scaleX: 1.45, scaleY: 0.95, transformOrigin: "664px 19px" },
     flood: { autoAlpha: 0, y: 70 },
     yellow: OFF,
     tTitle: SHOW, tDate: SHOW, tS1: HID, tS2: HID,
-    tQ: { ...HID, x: 350, y: 262 + 22, scale: 0.8205, transformOrigin: "50% 50%", color: "#e8ecf5" },
+    tQ: { ...HID, x: 350, y: 262 + 22, scale: 0.8205, transformOrigin: "50% 50%" },
     desk: { autoAlpha: 0, scale: 1.06, x: -57.6, y: -32.4 },
     deskDim: ON, deskLit: OFF, tDesk: HID,
     spot: { autoAlpha: 0, scale: 0.85, rotation: -31 },
@@ -522,10 +526,10 @@ Scales: Categorical, Percent</p>
     docEO: OFF, TY: { e: 0, t: 0 },
     p1a: HID, p1b: HID, p2: HID, p3a: HID, p3b: HID,
     rec1: { autoAlpha: 0, y: 36 }, rec2: { autoAlpha: 0, y: 36 }, rec3: { autoAlpha: 0, y: 36 }, gline: { autoAlpha: 1, scaleX: 0 },
-    carS: { x: 1900 }, chgG: { x: -640, y: 386, scale: 1, svgOrigin: "0 0" }, chgSvg: ON, M: { m: 0 },
+    carS: { x: 1900 }, chgG: { x: -640, y: 411, scale: 1, svgOrigin: "0 0" }, chgSvg: ON, M: { m: 0 },
     pl1: { autoAlpha: 0, scale: 0, rotation: -90, transformOrigin: "50% 50%" }, pl2: { autoAlpha: 0, scale: 0, rotation: -90, transformOrigin: "50% 50%" }, pl3: { autoAlpha: 0, scale: 0, rotation: -90, transformOrigin: "50% 50%" },
     wT: HID, w1h: HID, mr1: HID, mr2: HID, mr3: HID, cap1: HID, cap2: HID, cT1: HID, cT2: HID, pA: HID, pC: HID, pM: HID,
-    w2p: HID, w3p: HID, bx1: { ...HID, scale: .94 }, bx2: { ...HID, scale: .94 }, bx3: { ...HID, scale: .94 }, cpBox: { ...HID, scale: .94 },
+    w2p: HID, w3p: HID, bx1: { ...HID, scale: .94 }, bx2: { ...HID, scale: .94 }, bx3: { ...HID, scale: .94 },
   };
 
   /* hold = how long (timeline seconds) the finished state stays put while you keep scrolling.
@@ -541,23 +545,21 @@ Scales: Categorical, Percent</p>
     { name: "the question", hold: 1.0, to: {
         tS1: { autoAlpha: 0.4, ...T(0, 0.7, "none") }, tS2: { autoAlpha: 0.4, ...T(0, 0.7, "none") },
         tQ: { autoAlpha: 1, y: 262, filter: "blur(0px)", ...T(0.3, 1.0, "power3.out") } } },
-    // plays through on one scroll: lights on at a fixed spread, a beat, then the beam opens into the flood and the yellow
+    // plays through on one scroll: the lights come on at a fixed spread and catch the question,
+    // a beat, then the beam opens out in one sweep until the light is all there is
     { name: "headlights", auto: true, hold: 1.2, to: {
         glow: { autoAlpha: 1, ...T(0, 0.25, "power1.out") },
-        beam: { scaleX: 3.3, scaleY: 1.18, ...T(0.95, 1.5, "power1.inOut") },
-        flood: { autoAlpha: 1, y: 0, ...T(1.45, 1.1, "power1.inOut") },
-        yellow: { autoAlpha: 1, ...T(2.45, 0.9, "power1.inOut") },
-        bg: { backgroundColor: "#fec81c", ...T(2.6, 0.8) },
-        tS1: { ...OUT, ...T(0.35, 0.7, "power2.in") }, tS2: { ...OUT, ...T(0.4, 0.7, "power2.in") } },
+        beam: { scaleX: 7.5, scaleY: 2.7, ...T(0.85, 1.9, "power1.in") },
+        yellow: { autoAlpha: 1, ...T(1.95, 0.8, "power1.in") },
+        bg: { backgroundColor: "#fec81c", ...T(2.6, 0.2) },
+        tS1: { ...OUT, ...T(0.3, 0.7, "power2.in") }, tS2: { ...OUT, ...T(0.35, 0.7, "power2.in") } },
       fx(tl, t0) {
         tl.fromTo("#beam", { autoAlpha: 0 }, { keyframes: [ { autoAlpha: 0.55, duration: 0.05 }, { autoAlpha: 0.2, duration: 0.06 }, { autoAlpha: 1, duration: 0.14 } ], ease: "none" }, t0);
-        tl.to("#beam", { autoAlpha: 0, duration: 0.8, ease: "power1.in" }, t0 + 1.9);
-        tl.to("#tQ", { color: "#000000", duration: 0.6, ease: "power1.inOut" }, t0 + 1.65);   // dark once the flood reaches it
-        tl.to("#tQ", { x: 0, y: 0, scale: 1, duration: 1.2, ease: "power2.inOut" }, t0 + 2.75);
+        tl.to("#tQ", { x: 0, y: 0, scale: 1, duration: 1.2, ease: "power2.inOut" }, t0 + 2.65);
       } },
     { name: "the desk", hold: 1.0, to: {
         tQ: { ...OUT, ...T(0, 0.55, "power2.in") },
-        road: cut, roadFade: cut, car: cut, glow: cut, flood: cut,
+        road: cut, roadFade: cut, car: cut, glow: cut, flood: cut, beam: cut,
         desk: { scale: 1, x: 0, y: 0, ...T(0.5, 1.8, "power2.out") },
         tDesk: show(1.3, 1.1) },
       fx(tl, t0) {   // the desk (and its bleed) dissolves straight over the yellow, so no other colour shows in between
@@ -613,8 +615,8 @@ Scales: Categorical, Percent</p>
     // same page, same spot: the old words are erased and the new ones typed in, on one scroll
     { name: "160,000 ports", auto: true, hold: 1.6, to: {
         p3b: show(0.4),
-        TY: { e: 1, ...T(0.15, 0.85, "none") } },
-      fx(tl, t0) { tl.to(TY, { t: 1, duration: 2.6, ease: "none" }, t0 + 1.15); } },
+        TY: { e: 1, ...T(0.1, 0.4, "none") } },
+      fx(tl, t0) { tl.to(TY, { t: 1, duration: 1.25, ease: "none" }, t0 + 0.6); } },
     /* ---------- part 2 · where AFDC's data comes from ---------- */
     { name: "from pages to records", hold: 1.2, to: {
         p3a: out(), p3b: out(0.05),
@@ -639,11 +641,11 @@ Scales: Categorical, Percent</p>
           tl.to(w, { autoAlpha: 0, filter: "blur(6px)", duration: 0.4, ease: "power1.in" }, t0 + p * 2.6 - 0.1);
         });
       } },
-    { name: "a charger rolls up", hold: 0.6, to: { chgG: { x: 1157, ...T(0, 2.0, "power2.inOut") } } },
-    { name: "charging", hold: 1.0, to: { chgG: { x: 1217, y: 411, ...T(0, 0.7, "power2.out") } },
+    { name: "a charger rolls up", hold: 0.6, to: { chgG: { x: 685, ...T(0, 1.7, "power2.out") } } },
+    { name: "charging", hold: 1.0, to: { chgG: { x: 1217, ...T(0, 1.2, "power2.inOut") } },
       fx(tl, t0) {
-        tl.to(["#pl1", "#pl3", "#pl2"], { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.7, ease: "back.out(2.2)", stagger: 0.2 }, t0 + 0.6);
-        tl.to(["#pl1", "#pl3", "#pl2"], { keyframes: [{ scale: 0.8, duration: 0.3 }, { scale: 1, duration: 0.3 }], ease: "sine.inOut", stagger: 0.15 }, t0 + 1.5);
+        tl.to(["#pl1", "#pl3", "#pl2"], { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.7, ease: "back.out(2.2)", stagger: 0.2 }, t0 + 1.0);
+        tl.to(["#pl1", "#pl3", "#pl2"], { keyframes: [{ scale: 0.8, duration: 0.3 }, { scale: 1, duration: 0.3 }], ease: "sine.inOut", stagger: 0.15 }, t0 + 1.9);
       } },
     { name: "the car drives off", hold: 0.4, to: { carS: { x: -2000, ...T(0, 1.8, "power2.in") } },
       fx(tl, t0) { tl.to(["#pl1", "#pl2", "#pl3"], { autoAlpha: 0, y: -40, duration: 0.6, ease: "power1.in", stagger: 0.05 }, t0); } },
@@ -669,12 +671,10 @@ Scales: Categorical, Percent</p>
       fx(tl, t0) { tl.to(cells.map(c => c.g), { autoAlpha: 0.45, duration: 0.6, ease: "none" }, t0 + 0.2); } },
     { name: "secondary sources", hold: 2.2, to: {
         w2p: out(), bx1: out(0.05), bx2: out(0.1), cT1: out(0.1), pA: out(0.1), pC: out(0.15),
-        cT2: show(0.5), w3p: show(0.6), cap2: { y: 36, ...T(0.3, 0.8) },
-        cpBox: { ...SHOW, scale: 1, ...T(2.3, 0.9, "power3.out") } },
+        cT2: show(0.5), w3p: show(0.6), cap2: { y: 36, ...T(0.3, 0.8) } },
       fx(tl, t0) {
         tl.to(lgs, { ...SHOW, duration: 0.8, ease: "power3.out", stagger: 0.07 }, t0 + 1.0);
         cells.filter(c => c.i < 94).forEach(c => tl.to(c.g, { ...vars(PAL.blue), autoAlpha: 1, duration: 0.5, ease: "none" }, t0 + 0.3 + c.i * 0.008));
-        cells.filter(c => c.i < 31).forEach(c => tl.to(c.g, { ...vars(PAL.dark), duration: 0.45, ease: "none" }, t0 + 1.9 + c.i * 0.018));
       } },
   ];
 
@@ -786,7 +786,7 @@ Scales: Categorical, Percent</p>
   }
   function tick(now) {
     const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
-    if (frozen) { requestAnimationFrame(tick); return; }
+    if (frozen) { const tf = master.time(); drawWave(playingEp > 0 && !audio.paused && tf > STEPS[iZoom].end - 0.4 && tf < labels[iFolder]); requestAnimationFrame(tick); return; }
     if (play) {
       cur += play.dir * dt * play.speed;
       if (play.dir > 0 ? cur >= play.to : cur <= play.to) {
@@ -807,6 +807,8 @@ Scales: Categorical, Percent</p>
       }
     }
     if (Math.abs(master.time() - cur) > 1e-7) master.time(cur);
+    const tw = master.time();
+    drawWave(playingEp > 0 && !audio.paused && tw > STEPS[iZoom].end - 0.4 && tw < labels[iFolder]);
     requestAnimationFrame(tick);
   }
   addEventListener("resize", () => { const tm = cur; sizeSpacer(); if (!locked) window.scrollTo(0, timeToScroll(tm)); });
@@ -830,6 +832,7 @@ Scales: Categorical, Percent</p>
   function unlock() {
     if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
     if (actx && actx.state === "suspended") actx.resume();
+    hookAnalyser();
     syncAudio(epAt(master.time()));
   }
   addEventListener("pointerdown", unlock); addEventListener("keydown", unlock);
@@ -837,6 +840,37 @@ Scales: Categorical, Percent</p>
     soundOn = !soundOn; sndBtn.setAttribute("aria-pressed", soundOn); sndBtn.setAttribute("aria-label", soundOn ? "Sound on" : "Sound off");
     playingEp = -1; syncAudio(soundOn ? epAt(master.time()) : 0);
   });
+
+  /* ---------- the podcast's waveform moves with the sound ---------- */
+  const wave = $("wave"), wctx = wave.getContext("2d");
+  const WB = [[9.0,12],[16.5,23],[23.5,37],[31.0,17],[38.0,31],[45.5,55],[53.0,23],[60.0,41],[67.5,16],[74.5,14],[82.0,28],[89.0,47],[96.5,21],[104.0,37],[111.0,61],[118.5,35],[125.5,20],[133.0,11],[140.0,30],[147.5,46],[155.0,23],[162.0,14],[169.0,25],[176.5,45],[184.0,17],[191.0,29],[198.0,21],[206.0,9],[213.0,13],[220.0,17],[228.0,25],[235.0,13],[242.0,11],[249.5,23],[257.0,12],[264.0,7],[271.0,13],[279.0,11],[286.0,7],[293.0,6]];   // [x in the canvas, resting height] for each bar, read off the player art
+  const wLevel = WB.map(() => 0);
+  let analyser = null, fbuf = null;
+  function hookAnalyser() {
+    if (analyser || !actx) return;
+    try {
+      const src = actx.createMediaElementSource(audio);
+      analyser = actx.createAnalyser(); analyser.fftSize = 512; analyser.smoothingTimeConstant = 0.72;
+      src.connect(analyser); analyser.connect(actx.destination);
+      fbuf = new Uint8Array(analyser.frequencyBinCount);
+    } catch (e) { analyser = null; }
+  }
+  const binOf = WB.map((_, i) => 3 + Math.round(Math.pow(((i * 7) % WB.length) / WB.length, 1.6) * 150));   // spread bars over the voice range, shuffled so neighbours differ
+  function drawWave(on) {
+    wave.classList.toggle("on", on);
+    if (!on) return;
+    if (analyser) analyser.getByteFrequencyData(fbuf);
+    wctx.setTransform(2, 0, 0, 2, 0, 0);
+    wctx.fillStyle = "#aabec0"; wctx.fillRect(0, 0, 302, 80);
+    WB.forEach(([x, h0], i) => {
+      const v = fbuf ? fbuf[binOf[i]] / 255 : 0;
+      wLevel[i] += ((0.32 + 1.5 * Math.pow(v, 0.9)) - wLevel[i]) * 0.38;
+      const h = Math.min(74, Math.max(4, h0 * wLevel[i]));
+      wctx.fillStyle = i < 24 ? "#353c3e" : "#8a9496";
+      const w = 3, r = 1.5, y = 40 - h / 2;
+      wctx.beginPath(); wctx.roundRect ? wctx.roundRect(x - w / 2, y, w, h, r) : wctx.rect(x - w / 2, y, w, h); wctx.fill();
+    });
+  }
   function lampSound() {
     if (!soundOn || !actx || actx.state !== "running") return;
     const t0 = actx.currentTime + 0.02, out = actx.createGain(); out.gain.value = 0.5; out.connect(actx.destination);
@@ -883,7 +917,7 @@ Scales: Categorical, Percent</p>
   }
   const hBox = $("hBox");
   function setL(n) {
-    if (n === lOn) return; lOn = n; const on = n >= 0;
+    if (n === lOn) return; const wasOn = lOn >= 0; lOn = n; const on = n >= 0;
     stage.classList.toggle("lh", on); waffle.classList.toggle("lhov", on); $("logos").classList.toggle("on", on);
     lgs.forEach(l => l.classList.toggle("on", on && +l.dataset.n === n));
     if (!on) { cells.forEach(c => c.g.classList.remove("lon")); return; }
@@ -900,13 +934,33 @@ Scales: Categorical, Percent</p>
       x = maxC + 58 + 16 + w <= 1700 ? maxC + 58 + 16 : minC - 16 - w;
       y = Math.max(380, Math.min(860 - h, my - h / 2));
     }
-    gsap.set(hBox, { left: x, top: y });
+    if (wasOn) gsap.to(hBox, { left: x, top: y, duration: 0.35, ease: "power2.out", overwrite: true }); else gsap.set(hBox, { left: x, top: y });
   }
+
+  /* ---------- a cursor shows, once, that the logos can be hovered ---------- */
+  const cursorEl = $("cursor"); let demo = null;
+  function playDemo() {
+    if (demo) demo.kill();
+    const lgPos = n => { const el = lgs[n]; return { x: el.offsetLeft + el.offsetWidth / 2 - 4, y: el.offsetTop + el.offsetHeight / 2 - 2 }; };
+    const a = lgPos(0), b = lgPos(3);
+    demo = gsap.timeline({ onComplete: () => { demo = null; } })
+      .set(cursorEl, { x: 560, y: 900, opacity: 0, scale: 1 })
+      .to(cursorEl, { opacity: 1, duration: 0.3 }, 0.6)
+      .to(cursorEl, { x: a.x, y: a.y, duration: 0.9, ease: "power2.inOut" }, 0.6)
+      .call(() => setL(0))
+      .to(cursorEl, { scale: 0.9, duration: 0.12, yoyo: true, repeat: 1 }, "+=0.15")
+      .to(cursorEl, { x: b.x, y: b.y, duration: 0.7, ease: "power2.inOut" }, "+=1.0")
+      .call(() => setL(3))
+      .to(cursorEl, { x: b.x + 140, y: b.y + 190, opacity: 0, duration: 0.6, ease: "power1.in" }, "+=1.0")
+      .call(() => setL(-1), null, "-=0.35");
+  }
+  function stopDemo() { if (demo) { demo.kill(); demo = null; gsap.to(cursorEl, { opacity: 0, duration: 0.2 }); } }
+  stage.addEventListener("pointermove", () => { if (demo) { stopDemo(); setL(-1); } });
   function hoverWindows(time) {
     const hm = time > STEPS[iM].end - 0.3 && time < labels[iM + 1] + 0.3;
     const hl = time > STEPS[iL].end - 0.3;
     if (hm !== hmOn) { stage.classList.toggle("hm", hm); hmOn = hm; if (!hm) setM(null); }
-    if (hl !== hlOn) { stage.classList.toggle("hl", hl); hlOn = hl; if (!hl) setL(-1); }
+    if (hl !== hlOn) { stage.classList.toggle("hl", hl); const was = hlOn; hlOn = hl; if (!hl) { stopDemo(); setL(-1); } else if (was === false) playDemo(); }
   }
   stage.addEventListener("pointerover", e => {
     if (hmOn) { const el = e.target.closest("[data-m]"); setM(el ? el.dataset.m : null); }
@@ -930,7 +984,7 @@ Scales: Categorical, Percent</p>
   stage.style.visibility = "visible";
   ambient();
   requestAnimationFrame(tick);
-  window.__story = { master, labels, STEPS, pxPerSec, cells, timeToScroll, scrollToTime, get cur() { return cur; },
+  window.__story = { audioDbg: () => ({ paused: audio.paused, t: audio.currentTime, an: !!analyser, sum: fbuf ? fbuf.reduce((a, b) => a + b, 0) : -1, st: actx && actx.state }), master, labels, STEPS, pxPerSec, cells, timeToScroll, scrollToTime, get cur() { return cur; },
     jump(tm) { frozen = true; window.scrollTo(0, timeToScroll(tm)); cur = tm; master.time(tm); } };   // review only: pins a moment
 })();
 </script>
