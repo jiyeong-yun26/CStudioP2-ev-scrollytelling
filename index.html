@@ -28,9 +28,12 @@
   #stage { visibility: hidden; position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
   #spacer { position: relative; width: 1px; }
   .l { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+  /* layers never catch the pointer; the few things meant to be clicked or hovered opt back in */
+  .l, .t { pointer-events: none; }
   img.l, .l img { display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
   .t { position: absolute; margin: 0; font-family: "Public Sans", system-ui, sans-serif; will-change: transform, opacity, filter; }
-  .bleed { left: -3000px; top: -2000px; width: 7920px; height: 5080px; }
+  /* full-bleed layers reach well past the stage on every side, but no further than any window shape needs */
+  .bleed { left: -1600px; top: -1000px; width: 5120px; height: 3080px; will-change: opacity; }
 
   /* hook */
   #road { left: 1170px; top: -2000px; width: 280px; height: 5080px; overflow: hidden;
@@ -39,7 +42,7 @@
               background: repeating-linear-gradient(to bottom, #7d7d7b 0 64px, transparent 64px 120px); }
   #roadDash.run { animation: dash 0.2s linear infinite; }
   @keyframes dash { to { transform: translateY(-120px); } }
-  #roadFade { left: -3000px; top: 640px; width: 7920px; height: 2500px; background: linear-gradient(rgba(16,22,32,0) 0, #101620 405px, #101620 100%); }
+  #roadFade { left: -1600px; top: 640px; width: 5120px; height: 1500px; background: linear-gradient(rgba(16,22,32,0) 0, #101620 405px, #101620 100%); }
   #flood { left: -1000px; top: 254px; width: 3920px; height: 848px; }
   #glow { left: 1232px; top: 452px; width: 156px; height: 64px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,214,90,.95), rgba(255,214,90,0)); }
   #yellow { background: #fec81c; }
@@ -71,6 +74,7 @@
   .pod { position: absolute; border-radius: 50%; border: 0; background: transparent; cursor: pointer; padding: 0; }
   #playBtn { left: 1195px; top: 826px; width: 80px; height: 80px; }
   #nextBtn { left: 1309px; top: 834px; width: 64px; height: 64px; }
+  #nextBub { left: 1388px; top: 766px; width: 262px; height: 88px; border-radius: 30px; }
   #prevBtn { left: 1101px; top: 834px; width: 64px; height: 64px; }
   .pod:focus-visible { outline: 3px solid #76bbff; outline-offset: 3px; }
 
@@ -188,8 +192,8 @@
   #caChart { left: 1102px; top: 308px; width: 656px; height: 568px; }
   #caArrow { left: 970px; top: 526px; }
   #dScene { width: 1920px; height: 1080px; }
-  #dBg { left: -3000px; top: -2000px; width: 7920px; height: 6000px;
-         background: linear-gradient(#fff 0, #fff 2464px, #101620 3026px, #101620 100%); }
+  #dBg { left: -1600px; top: -1000px; width: 5120px; height: 3000px;
+         background: linear-gradient(#fff 0, #fff 1464px, #101620 2026px, #101620 100%); }
   #dRoad { left: 832px; top: 436px; width: 255px; height: 1500px; background: linear-gradient(#fff 0, #fff 14%, #c9cacd 52%, #1e2229 100%); }
   #dT { left: 205px; top: 229px; width: 1511px; text-align: center; font-size: 64px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; color: #101620; }
   .rcar { width: 143px; height: 305px; }
@@ -199,8 +203,8 @@
   #road3 { left: 1213px; top: -400px; width: 255px; height: 1250px; background: linear-gradient(#101620 0, #24282f 32%, #b9bbbf 100%); }
   #garage { left: 971px; top: 850px; width: 740px; height: 200px; border-radius: 22px; background: #2b2f36; }
   #barrier { left: 1151px; top: 670px; width: 400px; height: 80px; }
-  #efBg { left: -3000px; top: -2000px; width: 7920px; height: 6000px;
-          background: linear-gradient(#fff 0, #fff 2778px, #ffc400 3080px, #ffc400 100%); }
+  #efBg { left: -1600px; top: -1000px; width: 5120px; height: 3200px;
+          background: linear-gradient(#fff 0, #fff 1778px, #ffc400 2080px, #ffc400 100%); }
   #efT { left: 100px; top: 134px; width: 697px; font-size: 64px; line-height: 70px; font-weight: 600; letter-spacing: -0.015em; color: #141416; }
   #efB { left: 100px; top: 314px; width: 624px; }
   #efLine { left: 766px; top: 562px; width: 1025px; height: 4px; background: #92c8ff; border-radius: 2px; transform-origin: 0 50%; }
@@ -285,6 +289,7 @@
     <button id="prevBtn" class="pod" type="button" aria-label="Previous episode" style="pointer-events:auto"></button>
     <button id="playBtn" class="pod" type="button" aria-label="Play or pause this episode" style="pointer-events:auto"></button>
     <button id="nextBtn" class="pod" type="button" aria-label="Next episode" style="pointer-events:auto"></button>
+    <button id="nextBub" class="pod" type="button" aria-label="Play next episode" style="pointer-events:auto"></button>
   </div>
 
   <!-- 3 · Folder -->
@@ -757,7 +762,7 @@ Scales: Time, Categorical</p>
     shot: { autoAlpha: 0, y: 40, scale: 0.98 },
     road3: OFF, garage: { autoAlpha: 0, y: 60 }, barrier: OFF, beamG: { autoAlpha: 0, scale: 0.6, transformOrigin: "50% 0%" }, aCar: { autoAlpha: 0, y: -340 },
     r2T: HID, r2S1: HID, r2S2: HID, r2B1: HID, r2B2: HID, r2B3: HID, r2S3: HID, r2T2: HID, r2S4: HID, r2B4: HID, c4: HID,
-    efBg: { autoAlpha: 1, y: 3400 }, efT: HID, efB: HID, c5: HID, efLine: { scaleX: 0 }, efTk1: { autoAlpha: 0, scaleY: 0 }, efTk2: { autoAlpha: 0, scaleY: 0 }, efP1: HID, efP2: HID,
+    efBg: { autoAlpha: 1, y: 2500 }, efT: HID, efB: HID, c5: HID, efLine: { scaleX: 0 }, efTk1: { autoAlpha: 0, scaleY: 0 }, efTk2: { autoAlpha: 0, scaleY: 0 }, efP1: HID, efP2: HID,
     bJ1: { autoAlpha: 0, scale: 0.6 }, bJ2: OFF, bF1: { autoAlpha: 0, scale: 0.6 }, bF2: OFF, bQ: { autoAlpha: 0, scale: 0.4, transformOrigin: "50% 60%" },
     arrows: ON, arLh: { autoAlpha: 0, scale: 0.5, transformOrigin: "50% 100%" }, arRh: { autoAlpha: 0, scale: 0.5, transformOrigin: "0% 50%" }, alD: HID, alR: HID,
     eCar: { autoAlpha: 0, x: 0, y: 420, rotation: 180, transformOrigin: "50% 50%" }, xT: HID, xS: HID, xB: HID, CP: { p: 0 },
@@ -1200,7 +1205,11 @@ Scales: Time, Categorical</p>
   /* ---------- sound: podcast episodes follow the player; the lamp clicks and hums ---------- */
   const audio = new Audio(); audio.preload = "none";
   const iZoom = I("zoom into the podcast"), iFolder = I("the folder"), iDesk = I("the desk");
-  const epAt = time => { for (let e = 1; e <= 3; e++) { if (time >= STEPS[iZoom + e - 1].end - 0.6 && time < labels[iZoom + e] + 0.6) return e; } return 0; };
+  // each episode starts as soon as its section begins: the zoom in for the first, the swap for the next two
+  const epAt = time => {
+    if (time < labels[iZoom] || time >= labels[iFolder] + 0.6) return 0;
+    return time < labels[iZoom + 1] + 0.3 ? 1 : time < labels[iZoom + 2] + 0.3 ? 2 : 3;
+  };
   let soundOn = true, actx = null, playingEp = 0, heldEp = 0, startedAt = 0;
   const sndBtn = $("snd");
   function syncAudio(ep) {
@@ -1358,7 +1367,9 @@ Scales: Time, Categorical</p>
     if (playingEp === ep && !audio.paused) { heldEp = ep; syncAudio(ep); }
     else { heldEp = 0; soundOn = true; sndBtn.setAttribute("aria-pressed", true); playingEp = -1; syncAudio(ep); }
   });
-  $("nextBtn").addEventListener("click", () => { const ep = epAt(master.time()); if (ep) scrollToStep(ep < 3 ? iZoom + ep : iFolder); });
+  const nextPart = () => { const ep = epAt(master.time()); if (ep) scrollToStep(ep < 3 ? iZoom + ep : iFolder); };
+  $("nextBtn").addEventListener("click", nextPart);
+  $("nextBub").addEventListener("click", nextPart);
   $("prevBtn").addEventListener("click", () => { const ep = epAt(master.time()); if (ep > 1) scrollToStep(iZoom + ep - 2); });
 
   /* review helper: open with #7 to land on the finished state of step 7 */
@@ -1368,8 +1379,9 @@ Scales: Time, Categorical</p>
   stage.style.visibility = "visible";
   ambient();
   requestAnimationFrame(tick);
-  window.__story = { audioDbg: () => ({ paused: audio.paused, t: audio.currentTime, an: !!analyser, sum: fbuf ? fbuf.reduce((a, b) => a + b, 0) : -1, st: actx && actx.state }), master, labels, STEPS, pxPerSec, cells, timeToScroll, scrollToTime, get cur() { return cur; },
-    jump(tm) { frozen = true; window.scrollTo(0, timeToScroll(tm)); cur = tm; master.time(tm); } };   // review only: pins a moment
+  window.__story = { audioDbg: () => ({ src: audio.src.slice(-14), paused: audio.paused, t: audio.currentTime, an: !!analyser, sum: fbuf ? fbuf.reduce((a, b) => a + b, 0) : -1, st: actx && actx.state }), master, labels, STEPS, pxPerSec, cells, timeToScroll, scrollToTime, get cur() { return cur; },
+    jump(tm) { frozen = true; window.scrollTo(0, timeToScroll(tm)); cur = tm; master.time(tm); },   // review only: pins a moment
+    place(tm) { frozen = false; window.scrollTo(0, timeToScroll(tm)); cur = tm; master.time(tm); } };   // review only: lands on a moment and keeps scrolling live
 })();
 </script>
 </body>
