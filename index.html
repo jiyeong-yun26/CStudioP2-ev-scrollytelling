@@ -1,1179 +1,398 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Why is the EV data provided by the U.S. government inaccurate?</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Google+Sans+Flex:wght@400&display=swap" rel="stylesheet" />
+<link rel="preload" href="assets/fonts/public-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/public-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
 <style>
-  :root {
-    --night: #101620;
-    --cream: #f6f1e4;
-    --ink: #141416;
-    --yellow: #fec81c;
-  }
+  @font-face { font-family: "Public Sans"; font-weight: 400; font-style: normal; font-display: block; src: url(assets/fonts/public-sans-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Public Sans"; font-weight: 500; font-style: normal; font-display: block; src: url(assets/fonts/public-sans-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Public Sans"; font-weight: 600; font-style: normal; font-display: block; src: url(assets/fonts/public-sans-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Public Sans"; font-weight: 700; font-style: normal; font-display: block; src: url(assets/fonts/public-sans-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Public Sans"; font-weight: 500; font-style: italic; font-display: block; src: url(assets/fonts/public-sans-latin-500-italic.woff2) format("woff2"); }
+  /* One fixed 1920×1080 stage, scaled to fit the window. Each scroll gesture moves one step;
+     every step is a target state, and GSAP tweens from wherever things are to that state. */
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--night); font-family: "Public Sans", system-ui, sans-serif; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body { font-family: "Public Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  #bg { position: fixed; inset: 0; background: #101620; }
+  #stage { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
+  .l { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+  img.l { display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+  .t { position: absolute; margin: 0; font-family: "Public Sans", system-ui, sans-serif; will-change: transform, opacity, filter; }
+  .full { width: 1920px; height: 1080px; }
 
-  /* scroll track: the sticky viewport plays the 7 Figma frames */
-  .hook { position: relative; height: 900vh; }
-  .viewport {
-    position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
-    background: var(--night);
-  }
-  /* 1920x1080 artboard, centered and scaled to fit */
-  .stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 50% 50%; }
-  .stage > * { position: absolute; }
+  /* hook */
+  #road { left: 1170px; width: 280px; height: 1080px; overflow: hidden;
+          background: linear-gradient(#2d3035 0%, #2c2f35 62%, #1a2029 88%, #151b24 100%); }
+  #roadDash { position: absolute; left: 135px; top: -120px; width: 10px; height: 1320px;
+              background: repeating-linear-gradient(to bottom, #7d7d7b 0 64px, transparent 64px 120px); }
+  #roadDash.run { animation: dash 0.42s linear infinite; }
+  @keyframes dash { to { transform: translateY(-120px); } }
+  #roadFade { top: 640px; height: 440px; width: 1920px; background: linear-gradient(rgba(16,22,32,0), #101620 92%); }
+  #yellow { background: #fec81c; }
+  #tTitle { left: 92px; top: 384px; width: 940px; color: #d8dff5; font-size: 38px; font-weight: 400; line-height: 1.87; }
+  #tTitle b { display: block; font-weight: 400; font-size: 78px; line-height: 1.2; color: #76bbff; margin-bottom: 6px; }
+  #tTitle span { display: block; line-height: 1.25; }
+  #tDate { left: 99px; top: 939px; font-size: 20px; font-weight: 500; font-style: italic; color: #8c99b5; line-height: 1.3; white-space: pre; }
+  #tS1 { left: 99px; top: 376px; width: 940px; font-size: 40px; font-weight: 700; line-height: 1.3; color: #fff; }
+  #tS2 { left: 99px; top: 570px; width: 637px; font-size: 24px; font-weight: 500; line-height: 1.3; color: #fff; }
+  #tQ  { left: 354px; top: 446px; width: 1212px; font-size: 78px; font-weight: 700; line-height: 1.2; color: #000; text-align: center; }
 
-  /* road continues above the artboard so tall/narrow screens don't show its top edge */
-  .road {
-    left: 0; top: -3240px; width: 1920px; height: 4320px;
-    background: url("assets/hook-v2/road-tall.svg") 0 0 / 1920px 4320px no-repeat;
-  }
-  /* road + lane marks fade out at the artboard's bottom edge instead of ending abruptly */
-  .road, .dashes {
-    -webkit-mask-image: linear-gradient(to bottom, #000 95.5%, transparent 100%);
-            mask-image: linear-gradient(to bottom, #000 95.5%, transparent 100%);
-  }
-  .dashes {
-    left: 1305px; top: -3240px; width: 10px; height: 4320px;
-    background: repeating-linear-gradient(to bottom, rgba(246,241,228,.4) 0 64px, transparent 64px 120px);
-  }
-  /* bottom fade (Rectangle 629) */
-  .fade-bottom { left: 0; top: 656px; width: 1920px; height: 424px;
-    background: linear-gradient(to top, var(--night), rgba(16,22,32,0)); }
+  /* desk */
+  #desk { width: 1920px; height: 1080px; transform-origin: 0 0; }
+  #tDesk { left: 324px; top: 493px; width: 1272px; font-size: 78px; font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; color: #f6f1e4; text-align: center; text-shadow: 0 2px 24px rgba(0,0,0,.25); }
+  .spot { width: 1386px; height: 1542px; border-radius: 50%;
+          background: radial-gradient(closest-side, #d9d9d9 0%, #d9d9d9 84%, rgba(217,217,217,.55) 92%, rgba(217,217,217,0) 100%); }
+  #spot { left: 708px; top: -67px; transform: rotate(-31deg); }
+  .ep { color: #a8a398; font-size: 24px; line-height: 1.3; font-weight: 500; width: 637px; left: 99px; }
+  .ep b { font-weight: 700; }
+  .epH { left: 100px; color: #ebe6da; font-size: 84px; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
+  #e1a { top: 230px; } #e1b { top: 406px; }
+  #e1c { top: 456px; font-size: 150px; font-weight: 500; }
+  #e1c small { font-size: 84px; font-weight: 500; }
+  #e1d { top: 597px; font-weight: 400; line-height: 36px; }
+  #e2a { top: 229px; font-weight: 500; }
+  #e2b { top: 371px; }
+  #e3a { top: 142px; font-weight: 600; }
+  #e3b { top: 295px; font-weight: 400; line-height: 36px; }
+  #playBtn { position: absolute; left: 1195px; top: 826px; width: 80px; height: 80px; border-radius: 50%; border: 0; background: transparent; cursor: pointer; padding: 0; }
+  #playBtn::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid rgba(240,99,66,.55); animation: ping 1.8s ease-out infinite; }
+  #playBtn.heard::after { display: none; }
+  @keyframes ping { 0% { transform: scale(.85); opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
+  #nextBtn { position: absolute; left: 1309px; top: 834px; width: 64px; height: 64px; border-radius: 50%; border: 0; background: transparent; cursor: pointer; }
+  #prevBtn { position: absolute; left: 1101px; top: 834px; width: 64px; height: 64px; border-radius: 50%; border: 0; background: transparent; cursor: pointer; }
+  #listen { left: 1060px; top: 1000px; width: 360px; text-align: center; font-size: 18px; font-weight: 500; color: #a8a398; }
 
-  .beam-04  { left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; }
-  .beam-05  { left: 648px; top: 329px; width: 1328px; height: 773px; opacity: 0; }
-  .flood-06 { left: -179px; top: 232px; width: 2278px; height: 952px; opacity: 0;
-    /* soften the light's bottom edge, which sits just below the artboard */
-    -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
-            mask-image: linear-gradient(to bottom, #000 82%, transparent 100%); }
+  /* folder */
+  #folderCam { width: 1920px; height: 1080px; transform-origin: 0 0; }
+  #spot2 { left: 648px; top: -67px; transform: rotate(-31deg); }
+  #fScene { will-change: auto; left: 0; top: 0; width: 1920px; height: 1080px; perspective: 2400px; perspective-origin: 1028px 560px; }
+  #cover { will-change: transform; left: 829px; top: 109px; width: 855px; height: 971px; transform-style: preserve-3d; transform-origin: 199px 50%; }
+  #cover img { position: absolute; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  #coverFront { left: 0; top: 0; }
+  #coverBack { left: 221px; top: 193px; width: 435px; height: 636px; transform: rotateY(180deg); }
 
-  .car { left: 1189.56px; top: 40px; width: 241px; height: 467px; will-change: transform; }
-  .car img { position: absolute; inset: 0; width: 241px; height: 467px; }
-  .car .on { opacity: 0; }
+  /* policy */
+  #docWrap { will-change: transform; left: 1126px; top: 160px; width: 649px; height: 833px; transform-origin: 0 50%; transform-style: preserve-3d; }
+  #docWrap img { position: absolute; left: 0; top: 0; }
+  .hlW { position: absolute; left: 44px; width: 559px; background: rgba(255,255,255,.9); }
+  #hlW1 { top: 136px; height: 154px; } #hlW2 { top: 455px; height: 308px; }
+  .hlB { position: absolute; height: 17px; background: rgba(50,152,250,.3); transform-origin: 0 50%; }
+  #hlB1 { left: 52px; top: 401px; width: 492px; } #hlB2 { left: 143px; top: 421px; width: 343px; }
+  #docShade { position: absolute; inset: 0 11px 13px 0; background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.28)); opacity: 0; }
+  #flipScene { will-change: auto; left: 0; top: 0; width: 1920px; height: 1080px; perspective: 2200px; perspective-origin: 1126px 540px; }
+  .pH { left: 100px; color: #101620; font-size: 84px; font-weight: 700; line-height: 1; letter-spacing: -0.01em; }
+  .pB { left: 100px; width: 602px; color: #141416; font-size: 24px; line-height: 36px; font-weight: 400; }
+  .pB b { font-weight: 700; }
+  #p1a { top: 142px; } #p1b { top: 295px; }
+  #p2 { left: 99px; top: 376px; width: 940px; color: #141416; font-size: 40px; font-weight: 700; line-height: 1.3; }
+  #p3a { top: 296px; } #p3b { top: 460px; }
 
-  .statement {
-    left: 100px; top: 156px; width: 970px; margin: 0;
-    font-weight: 700; font-size: 60px; line-height: 1.3; color: #fff; opacity: 0;
-  }
-  .quote-wrap { left: 861.79px; top: 714px; width: 902px; perspective: 900px; opacity: 0; }
-  .quote {
-    margin: 0; font-style: italic; font-weight: 400; font-size: 76px; line-height: 1.3;
-    text-align: center; color: #fff; transform: translateZ(26px) rotateX(60deg); transform-origin: 50% 50%;
-  }
-
-  /* covers well past the artboard so nothing outside it (road, light) peeks through */
-  .yellow { left: -3000px; top: -4000px; width: 7920px; height: 9080px; background: var(--yellow); opacity: 0; pointer-events: none; }
-
-  /* the research question: starts in the flood (06), settles centered on yellow (07) */
-  .question {
-    left: 0; top: 0; width: 1102px; margin: 0;
-    font-weight: 700; font-size: 84px; line-height: 1.2; letter-spacing: -1.26px; text-align: center;
-    opacity: 0; will-change: transform, opacity;
-  }
-  .question span { display: block; }
-  .question .grad {
-    background: linear-gradient(to top, rgba(0,0,0,.2), var(--ink));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .question .solid { position: absolute; inset: 0; color: var(--ink); opacity: 0; }
-
-  .hint {
-    left: 100px; bottom: 80px; color: rgba(246,241,228,.55); font-size: 22px; letter-spacing: .12em;
-    text-transform: uppercase;
-  }
-  .hint::after { content: " ↓"; }
-
-  /* ---------- 2 · Desk / case file ---------- */
-  .desk { position: relative; height: 2700vh; }
-  /* two camera layers inside one sticky stage: the podcast desk and, to its right, the case file */
-  .layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; will-change: transform; }
-  .layer > * { position: absolute; }
-  .desk .viewport { background: #4a4a4a; }
-  .scene { left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; transform-origin: 0 0; }
-  /* episode scenes run 1600px tall so the lamp's glow is never cut off below the artboard */
-  .scene.tall { height: 1600px; }
-  .scene.first { opacity: 1; }
-  .desk .yellow { opacity: 1; }
-
-  .desk-title { left: 302px; top: 494px; width: 1316px; margin: 0; text-align: center; opacity: 0;
-    font-weight: 700; font-size: 84px; line-height: 1.1; letter-spacing: -.84px; color: var(--cream); }
-  .case-text { left: 100px; top: 134px; width: 640px; opacity: 0; }
-  .case-text h2 {
-    margin: 0 0 56px; font-weight: 700; font-size: 64px; line-height: 1.1; letter-spacing: -.96px;
-    color: var(--cream);
-  }
-  .episodes { display: grid; }
-  .episode { grid-area: 1 / 1; opacity: 0; }
-  .episode h3 {
-    margin: 0 0 20px; font-weight: 500; font-size: 48px; line-height: 60px; letter-spacing: -.48px;
-    color: #bbf9f7;
-  }
-  .episode p {
-    margin: 0; font-family: "Google Sans Flex", "Public Sans", system-ui, sans-serif;
-    font-size: 24px; line-height: 36px; color: #a8a398;
-  }
-  .episode p + p { margin-top: 36px; }
-  .source {
-    left: 100px; top: 903px; margin: 0; opacity: 0;
-    font-family: "Google Sans Flex", "Public Sans", system-ui, sans-serif;
-    font-size: 18px; line-height: 26px; color: #8c877e; text-decoration: underline;
-  }
-  .source a { color: inherit; }
-
-  /* ---------- podcast player (live parts of the iPad screen, laid over the scene) ---------- */
-  .player { left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; pointer-events: none; }
-  .player > * { position: absolute; }
-  .player.live button, .player.live .seek { pointer-events: auto; }
-  .p-status {
-    left: 1092px; top: 336px; margin: 0; font-weight: 700; font-size: 11.35px; line-height: 13px;
-    color: #f06342; white-space: pre;
-  }
-  .p-wave { left: 0; top: 0; width: 0; height: 0; }
-  .p-wave i { position: absolute; width: 4px; border-radius: 2px; background: #808080; }
-  .p-wave i.on { background: #373737; }
-  .seek { left: 1088px; top: 470px; width: 307px; height: 125px; cursor: pointer; }
-  .p-track { left: 1092px; top: 579px; width: 299px; height: 5px; border-radius: 3px; background: #a2a2a2; overflow: visible; }
-  .p-fill { position: absolute; left: 0; top: 0; height: 5px; width: 0; border-radius: 3px; background: #373737; }
-  .p-knob { position: absolute; top: -4px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: #373737; }
-  .p-time { top: 595px; margin: 0; font-weight: 700; font-size: 13.24px; line-height: 16px; color: #293b3f; }
-  .p-elapsed { left: 1092px; }
-  .p-duration { left: 1345px; width: 49px; text-align: right; }
-  .p-btn { padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
-  .p-btn:focus-visible { outline: 3px solid #bbf9f7; outline-offset: 4px; }
-  .p-prev { left: 1102px; top: 836px; width: 62px; height: 62px; }
-  .p-next { left: 1310px; top: 836px; width: 62px; height: 62px; }
-  .p-next[aria-disabled="true"] { cursor: default; }
-  .p-play {
-    left: 1195px; top: 825px; width: 80px; height: 80px; background: #f06342;
-    display: grid; place-items: center; box-shadow: 0 4px 10px rgba(0,0,0,.18);
-  }
-  .p-play svg { width: 30px; height: 30px; fill: #fff; }
-  .p-play .i-play { display: none; margin-left: 4px; }
-  .p-play[aria-pressed="false"] .i-play { display: block; }
-  .p-play[aria-pressed="false"] .i-pause { display: none; }
-  /* the "Play Next Episode!" bubble is drawn in the scene; this is its hit area */
-  .p-bubble { left: 1390px; top: 774px; width: 250px; height: 74px; border-radius: 37px; }
-
-  /* ---------- 3 · Folder / policy (second camera layer) ---------- */
-  /* keep the folder's darkness from spilling over the podcast layer during the pan */
-  #folderLayer { clip-path: inset(-3000px 0 -3000px 0); }
-  #folderLayer .scene { opacity: 0; }
-  #folderLayer .scene.first { opacity: 1; }
-
-  /* the folder's left cover: closed, it lies over the right half; it swings open on the spine (x = 916) */
-  .cover { left: 916px; top: 295px; width: 528px; height: 611px; pointer-events: none;
-    transform-origin: 0 50%; transform-style: preserve-3d; }
-  .cover > img, .cover .inside { position: absolute; left: 0; top: 0; width: 528px; height: 611px; backface-visibility: hidden; }
-  .cover .inside { transform: rotateY(180deg); }
-  .cover .inside img { width: 528px; height: 611px; }
-  .cover-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.28), rgba(0,0,0,0) 65%); opacity: 0; pointer-events: none; }
-  /* the fold: one soft gradient across both halves so the open folder reads as one piece (Figma: 197,131,27 0→34%→0) */
-  .spine {
-    left: 891px; top: 295px; width: 50px; height: 611px; opacity: 0; pointer-events: none;
-    background: linear-gradient(90deg, rgba(197,131,27,0) 0%, rgba(197,131,27,.34) 50%, rgba(197,131,27,0) 100%);
-  }
-  /* darkness everywhere outside the lamp's spotlight (same ellipse as the podcast scenes) */
-  .dark-mask {
-    left: -499px; top: -1163px; width: 3600px; height: 3600px; pointer-events: none;
-    background: rgba(16, 22, 32, .72); transform: rotate(-31deg);
-    -webkit-mask-image: radial-gradient(ellipse 398px 543px at 50% 50%, transparent 62%, #000 118%);
-            mask-image: radial-gradient(ellipse 398px 543px at 50% 50%, transparent 62%, #000 118%);
-  }
-
-  .spread-group { left: 0; top: 0; width: 1920px; height: 1600px; transform-origin: 0 0; }
-  .spread-group > * { position: absolute; }
-
-  /* the Harvard page peels from its bottom-right corner (Figma 19): the corner folds up along a diagonal,
-     the curled back of the page lies over it, and the next document shows through underneath */
-  .page-turn { left: 1126px; top: 160px; width: 638px; height: 820px; opacity: 0; pointer-events: none; z-index: 5;
-    perspective: 1600px; perspective-origin: 50% 40%; transform-style: preserve-3d; }
-  /* the sheet is a chain of thin strips hinged one under the other, so it can bend like paper */
-  .pt-bend, .pt-strip { position: absolute; left: 0; width: 638px; transform-style: preserve-3d; transform-origin: 50% 0; }
-  .pt-bend { top: 0; height: 0; }
-  .pt-face { position: absolute; left: 0; top: 0; width: 638px; backface-visibility: hidden; }
-  .pt-back { transform: rotateX(180deg); }
-  .pt-shadow { position: absolute; left: -10px; top: 0; width: 658px; height: 0; opacity: 0;
-    background: linear-gradient(to bottom, rgba(20,20,22,0) 0%, rgba(20,20,22,.22) 88%, rgba(20,20,22,0) 100%); filter: blur(6px); }
-  .pt-front { position: absolute; inset: 0; background: url("assets/folder-v2/p18.jpg") -1126px -160px / 1920px 1080px no-repeat; }
-  .pt-flapwrap { position: absolute; left: -3000px; top: -3000px; width: 4638px; height: 4820px; backface-visibility: hidden;
-    }
-  .pt-flap { position: absolute; inset: 0; overflow: hidden; }
-  .pt-sheen { position: absolute; left: 0; top: 0; width: 2400px; height: 6000px; transform-origin: 0 0; }
-  /* the turned sheet, back side up, sliding under the stack: clipped away wherever the stack lies on top of it */
-  .pt-under { position: absolute; left: -1126px; top: -160px; width: 1920px; height: 1080px; pointer-events: none;
-    clip-path: path(evenodd, "M-2000 -2000 H4000 V3000 H-2000 Z M1126 160 H1774 V992 H1126 Z"); }
-  .pt-backsheet { position: absolute; left: 1126px; top: 160px; width: 638px; height: 820px; transform-origin: 319px 410px;
-    background: linear-gradient(135deg, #ffffff 0%, #f6f6f4 55%, #e9e9e6 100%); box-shadow: -4px 8px 18px rgba(20,20,22,.22); }
-
-  .ptext { left: 100px; margin: 0; opacity: 0; color: #141416; }
-  .ptext.title { top: 134px; font-weight: 700; font-size: 64px; line-height: 1.1; letter-spacing: -.96px; }
-  .ptext.title.semi { font-weight: 600; }
-  .ptext.head { font-weight: 500; font-size: 48px; line-height: 60px; letter-spacing: -.48px; color: #0065aa; }
-  .ptext.body { width: 602px; font-weight: 400; font-size: 24px; line-height: 30px; color: #000; }
-  .ptext.big  { top: 134px; width: 784px; font-weight: 600; font-size: 84px; line-height: 1.15; letter-spacing: -.84px; }
-  .ptext.huge { top: 134px; width: 784px; font-weight: 600; font-size: 150px; line-height: 1.1; letter-spacing: -1.5px; }
-  .ptext.title.xl { width: 960px; font-size: 82px; letter-spacing: -1.23px; }
-  .ptext.body span { display: block; }
-  .ptext.body span + span { margin-top: 30px; }
-  .ptext.src {
-    top: 903px; font-family: "Google Sans Flex", "Public Sans", system-ui, sans-serif;
-    font-size: 18px; line-height: 26px; color: #8c877e; text-decoration: underline;
-  }
-  .ptext.src a { color: inherit; }
-  .ptext.live { pointer-events: auto; }
-
-
-  /* ---------- 4 · Where does AFDC's data come from? (Figma 716-92901) ---------- */
-  /* overlaps the last screen of the desk so its first frame sits exactly on the desk's last one */
-  .afdc { position: relative; height: 2700vh; margin-top: -100vh; margin-top: -100svh; z-index: 2; }
-  .afdc .viewport { background: linear-gradient(to bottom, rgb(239,235,226) 0%, rgb(239,235,226) 30%, #fff 72%); }
-  .afdc .white { position: absolute; inset: 0; background: #fff; opacity: 0; }
-  .afdc .stage > img { position: absolute; display: block; max-width: none; }
-  .af-title { left: 533px; top: 465px; width: 853px; margin: 0; text-align: center;
-    font-weight: 600; font-size: 64px; line-height: normal; letter-spacing: -1.92px; color: #101620; opacity: 0; }
-  .af-title em { font-style: normal; color: #0065aa; }
-  .af-car { left: 0; top: 0; width: 1028px; height: 341.5px; }
-  .af-charger { left: 0; top: 0; width: 203px; height: 348px; transform-origin: 0 0; }
-  .af-tilt { left: 1252px; top: 436px; width: 158px; height: 239px; opacity: 0; }
-  .af-top { left: 0; top: 0; width: 153px; height: 99px; opacity: 0; transform-origin: 0 0; }
-  .af-plus { opacity: 0; }
-  .af-cell { position: absolute; left: 0; top: 0; width: 153px; height: 99px; transform-origin: 0 0; opacity: 0; }
-  .af-slide { left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; }
-  .af-grid { position: absolute; left: 0; top: 0; width: 91px; height: 59.08px; opacity: 0; }
-
-  @media (prefers-reduced-motion: reduce) { .car, .question { will-change: auto; } }
+  #progress { position: fixed; left: 0; bottom: 0; height: 3px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: rgba(118,187,255,.7); z-index: 5; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { #roadDash.run { animation: none; } #playBtn::after { animation: none; } }
 </style>
 </head>
 <body>
+<div id="bg"></div>
+<div id="stage" aria-live="polite">
 
-<section class="hook" id="hook" aria-label="Hook">
-  <div class="viewport" id="viewport">
-    <div class="stage" id="stage">
-      <div class="road" aria-hidden="true"></div>
-      <div class="dashes" id="dashes"></div>
+  <!-- 1 · Hook -->
+  <div id="road" class="l"><div id="roadDash"></div></div>
+  <img id="beam" class="l" src="assets/v3/beam.webp" width="1272" height="751" alt="" style="left:670px;top:351px" />
+  <img id="flood" class="l" src="assets/v3/flood.webp" width="1920" height="848" alt="" style="top:254px" />
+  <div id="roadFade" class="l"></div>
+  <div id="glow" class="l" style="left:1232px;top:452px;width:156px;height:64px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,90,.95),rgba(255,214,90,0))"></div>
+  <img id="car" class="l" src="assets/v3/car-top.webp" width="201" height="427" alt="An electric car seen from above, driving down a dark road" style="left:1210px;top:60px" />
+  <div id="yellow" class="l full"></div>
+  <h1 id="tTitle" class="t"><b>Electric Vehicle Charging Infrastructure in the U.S.</b><span>Reported Charger Availability vs.</span><span>Real-World Charging Experience</span></h1>
+  <p id="tDate" class="t">Dec. 8th, 2026  |  by Ella Kim, Minjee Jeong, and Jiyeong Yun</p>
+  <p id="tS1" class="t">In areas that are highly concentrated with electric vehicles, a common question often arises: “Why can’t I charge my electric car here?”</p>
+  <p id="tS2" class="t">In fact, this question is so pervasive that studies are being conducted to determine statistics on faulty EV charger information throughout the United States.</p>
+  <h2 id="tQ" class="t">Why is the EV data provided by the U.S. government inaccurate?</h2>
 
-      <img class="beam-04" id="beam04" src="assets/hook-v2/beam-04.svg" alt="" />
-      <img class="beam-05" id="beam05" src="assets/hook-v2/beam-05.svg" alt="" />
-      <img class="flood-06" id="flood06" src="assets/hook-v2/flood-06.svg" alt="" />
+  <!-- 2 · Desk and podcast -->
+  <div id="desk" class="l">
+    <img id="deskDim" class="l" src="assets/v3/desk-dim.webp" width="1920" height="1080" alt="A desk at night with a monitor, keyboard, lamp, a podcast player and a folder" />
+    <img id="deskLit" class="l" src="assets/v3/desk-lit.webp" width="1920" height="1080" alt="" />
+  </div>
+  <h2 id="tDesk" class="t">Reported vs. Real-World Charging</h2>
+  <div id="spot" class="l spot"></div>
+  <img id="ipod1" class="l" src="assets/v3/ipod1.webp" width="1060" height="960" alt="Podcast player: UC Davis’s EV Charging Research, episode 1, Only 72% Succeeded" style="left:837px;top:120px" />
+  <img id="ipod2" class="l" src="assets/v3/ipod2.webp" width="592" height="706" alt="Podcast player, episode 2, Public ≠ Accessible" style="left:1046px;top:253px" />
+  <img id="ipod3" class="l" src="assets/v3/ipod3.webp" width="1060" height="960" alt="Podcast player, episode 3, Missing from the App" style="left:837px;top:120px" />
+  <p id="e1a" class="t ep"><b>UC Davis is</b> running a three-year field study with the California Energy Commission, sending students to test thousands of chargers across the state.</p>
+  <p id="e1b" class="t ep">Preliminary results show that only around</p>
+  <p id="e1c" class="t epH">72<small>%</small></p>
+  <p id="e1d" class="t ep">of charge attempts succeeded.</p>
+  <h2 id="e2a" class="t epH">Public ≠ Accessible</h2>
+  <p id="e2b" class="t ep">Some chargers listed as “public” sit behind access restrictions, such as hotel or customer-only lots.<br /><br />They still count toward the total, even when most drivers can’t use them.</p>
+  <h2 id="e3a" class="t epH">Missing from the App</h2>
+  <p id="e3b" class="t ep">EV charging apps and maps don’t always show up-to-date information.<br /><br />Chargers may be broken, moved, or newly installed before the listings are updated.</p>
+  <div id="podCtl" class="l full" style="pointer-events:none">
+    <button id="prevBtn" type="button" aria-label="Previous episode" style="pointer-events:auto"></button>
+    <button id="playBtn" type="button" aria-label="Play episode" style="pointer-events:auto"></button>
+    <button id="nextBtn" type="button" aria-label="Next episode" style="pointer-events:auto"></button>
+  </div>
+  <p id="listen" class="t">Click play to listen</p>
 
-      <div class="fade-bottom" id="fadeBottom"></div>
-
-      <p class="statement" id="statement">As more people drive electric vehicles, finding an available charging station has become an everyday concern.</p>
-
-      <div class="quote-wrap" id="quote" aria-hidden="true">
-        <p class="quote">Why is the EV data provided by the U.S. government inaccurate?</p>
+  <!-- 3 · Folder -->
+  <div id="folderCam" class="l">
+    <div id="spot2" class="l spot"></div>
+    <img id="fBack" class="l" src="assets/v3/folder-back.webp" width="559" height="648" alt="" style="left:985px;top:302px" />
+    <img id="docSmall" class="l" src="assets/v3/doc-small.webp" width="407" height="523" alt="" style="left:1067px;top:386px" />
+    <div id="fScene" class="l">
+      <div id="cover" class="l">
+        <img id="coverFront" src="assets/v3/folder-closed.webp" width="855" height="971" alt="A closed yellow case folder" />
+        <img id="coverBack" src="assets/v3/folder-flap.webp" width="435" height="636" alt="" />
       </div>
-
-      <div class="car" id="car">
-        <img class="off" src="assets/hook-v2/car-off.svg" alt="" />
-        <img class="on" id="carOn" src="assets/hook-v2/car-on.svg" alt="" />
-      </div>
-
-      <div class="yellow" id="yellow"></div>
-
-      <h1 class="question" id="question">
-        <span class="grad">Why is the EV data provided by the U.S. government inaccurate?</span>
-        <span class="solid" aria-hidden="true">Why is the EV data provided by the U.S. government inaccurate?</span>
-      </h1>
-
-      <div class="hint" id="hint">Scroll</div>
     </div>
   </div>
-</section>
 
-<section class="desk" id="desk" aria-label="Reported vs. real-world charging">
-  <div class="viewport" id="deskViewport">
-    <div class="stage" id="deskStage">
-      <div class="layer" id="deskLayer">
-        <img class="scene tall first" src="assets/desk-v2/s01-office-dark.jpg" alt="A desk in the dark: monitor, keyboard, a podcast player and a folder" />
-        <img class="scene tall" id="sc1" src="assets/desk-v2/s01-office-dark.jpg" alt="" aria-hidden="true" />
-        <img class="scene tall" id="sc1b" src="assets/desk-v2/s02b-desk-glow.jpg" alt="The lamp's light falls on the podcast player and the folder" />
-        <img class="scene tall" id="sc2" src="assets/desk-v2/s03-ep1.jpg" alt="Podcast player in the spotlight: episode 01, Only 70% Succeeded" />
-        <img class="scene tall" id="sc3" src="assets/desk-v2/s04-ep2.jpg" alt="Podcast player in the spotlight: episode 02, Public ≠ Accessible" />
-        <img class="scene tall" id="sc4" src="assets/desk-v2/s05-ep3.jpg" alt="Podcast player in the spotlight: episode 03, Missing from the App" />
-        <img class="scene tall" id="tableCam" src="assets/desk-v2/s02b-desk-glow-ep3.jpg" alt="" aria-hidden="true" />
-
-        <h2 class="desk-title" id="deskTitle">Reported vs. Real-World Charging</h2>
-
-        <div class="player" id="player" role="group" aria-label="Podcast player">
-          <p class="p-status" id="pStatus">●  PAUSED</p>
-          <div class="p-wave" id="pWave" aria-hidden="true"></div>
-          <div class="seek" id="pSeek" role="slider" tabindex="-1" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-          <div class="p-track" aria-hidden="true"><div class="p-fill" id="pFill"></div><div class="p-knob" id="pKnob"></div></div>
-          <p class="p-time p-elapsed" id="pElapsed">0:00</p>
-          <p class="p-time p-duration" id="pDuration">0:00</p>
-          <button class="p-btn p-prev" id="pPrev" type="button" aria-label="Previous episode"></button>
-          <button class="p-btn p-play" id="pPlay" type="button" aria-label="Play" aria-pressed="false">
-            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
-          </button>
-          <button class="p-btn p-next" id="pNext" type="button" aria-label="Next episode"></button>
-          <button class="p-btn p-bubble" id="pBubble" type="button" aria-label="Play next episode"></button>
-        </div>
-
-        <div class="case-text" id="caseText">
-          <h2>Reported vs.<br />Real-World Charging</h2>
-          <div class="episodes">
-            <div class="episode" id="ep1">
-              <h3>01 Only 70% Succeeded</h3>
-              <p>A three-year UC Davis study testing thousands of chargers across California found that only about 72% of charging attempts succeeded in preliminary results.</p>
-            </div>
-            <div class="episode" id="ep2">
-              <h3>02 Public ≠ Accessible</h3>
-              <p>Some chargers are listed as “public” but are restricted to hotel guests or customers.</p>
-              <p>They still count toward the total, even though many drivers can’t access them.</p>
-            </div>
-            <div class="episode" id="ep3">
-              <h3>03 Missing from the app</h3>
-              <p>EV charging apps and maps don’t always show up-to-date information.</p>
-              <p>Chargers may be broken, moved, or newly installed before the listings are updated.</p>
-            </div>
-          </div>
-        </div>
-        <p class="source" id="source">Data Source: <a href="https://www.ucdavis.edu/news/podcasts-and-shows/unfold/ev-woes" target="_blank" rel="noopener">UC Davis · Unfold</a></p>
-
-      </div>
-      <div class="layer" id="folderLayer" style="display:none;opacity:0">
-        <div class="spread-group" id="spreadGroup">
-          <img class="scene tall first" id="fs0" src="assets/folder-v2/spread-base.jpg" alt="The case folder in the spotlight, a Harvard Business School case study inside" />
-          <div class="cover" id="cover" aria-hidden="true">
-            <img src="assets/folder-v2/cover-outside.svg" alt="" />
-            <div class="inside"><img src="assets/folder-v2/cover-inside.svg" alt="" /></div>
-            <div class="cover-shade" id="coverShade"></div>
-          </div>
-          <div class="spine" id="spine" aria-hidden="true"></div>
-          <div class="dark-mask" id="darkMask" aria-hidden="true"></div>
-        </div>
-        <img class="scene" id="fs2" src="assets/folder-v2/p17.jpg" alt="The Harvard case study in daylight" />
-        <img class="scene" id="fs3" src="assets/folder-v2/p18.jpg" alt="The case study with drivers' quotes highlighted" />
-        <img class="scene" id="fs5" src="assets/folder-v2/p21.jpg" alt="Under the case study: the Executive Order on clean cars and trucks" />
-        <div class="page-turn" id="pageTurn" aria-hidden="true">
-          <div class="pt-shadow" id="ptShadow"></div>
-          <div class="pt-bend" id="ptBend"></div>
-          <div class="pt-flapwrap" id="ptFlapWrap"><div class="pt-flap" id="ptFlap"><div class="pt-sheen" id="ptSheen"></div></div></div>
-          <div class="pt-under" id="ptUnder"><div class="pt-backsheet" id="ptBackSheet"></div></div>
-        </div>
-        <img class="scene" id="fs6" src="assets/folder-v2/p21.jpg" alt="Executive Order on Strengthening American Leadership in Clean Cars and Trucks" />
-        <img class="scene" id="fs7" src="assets/folder-v2/p22.jpg" alt="DOE action plan: EV charging infrastructure deployment under the Bipartisan Infrastructure Law" />
-        <img class="scene" id="fs8" src="assets/folder-v2/p23.jpg" alt="The documents fade into three charger records" />
-
-        <p class="ptext big" data-in="3" style="color:#004a87">“Not in real time”</p>
-        <p class="ptext body" data-in="3" style="top:295px"><span>Government charging maps show station locations, but don't always reflect their current status.</span><span>Drivers often have to check multiple apps to find a working charger.</span></p>
-        <p class="ptext src" data-in="3" style="font-family:'Public Sans',sans-serif;font-weight:500;color:#8c99b5">Data Source: <a href="https://www.hbs.edu/bigs/the-state-of-ev-charging-in-america" target="_blank" rel="noopener">Harvard Business School study on EV charging (driver reviews)</a></p>
-
-        <h2 class="ptext title xl" data-in="4 5">Where does the<br />official picture of<br />EV charging come from?</h2>
-
-        <p class="ptext big" data-in="6" style="color:#004a87">First, the goal.</p>
-        <p class="ptext body" data-in="6" style="top:295px">In 2021, an executive order set a target: by 2030, half of all new passenger cars and light trucks sold should be zero-emission, plug-in hybrids included.</p>
-        <p class="ptext src" data-in="6">Data Source: <a href="https://bidenwhitehouse.archives.gov/briefing-room/presidential-actions/2021/08/05/executive-order-on-strengthening-american-leadership-in-clean-cars-and-trucks/" target="_blank" rel="noopener">Executive Order 14037 (2021), bidenwhitehouse.archives.gov</a></p>
-
-        <p class="ptext huge" data-in="7" style="color:#004a87">160,000</p>
-        <p class="ptext body" data-in="7" style="top:329px">public charging ports by the end of 2023. To check progress, DOE counted the ports listed in AFDC, a database DOE itself maintains.</p>
-        <p class="ptext src" data-in="7">Data Source: DOE Agency Priority Goal Action Plan, FY23 Q4 (BIL)</p>
-
-        <h2 class="ptext title semi" data-in="8" style="width:699px">So, where does AFDC’s Data come from?</h2>
-
-      </div>
-      <div class="yellow" id="deskYellow"></div>
+  <!-- 4 · Policy pages -->
+  <img id="docEO" class="l" src="assets/v3/doc-eo.webp" width="645" height="834" alt="Executive Order on Strengthening American Leadership in Clean Cars and Trucks" style="left:1120px;top:130px" />
+  <img id="docDOE" class="l" src="assets/v3/doc-doe.webp" width="645" height="834" alt="DOE Agency Priority Goal action plan: 160,000 public charging ports by the end of 2023" style="left:1143px;top:160px" />
+  <div id="flipScene" class="l">
+    <div id="docWrap" class="l">
+      <img src="assets/v3/doc-harvard.webp" width="649" height="833" alt="Harvard Business School study on EV charging" />
+      <div id="hlW1" class="hlW"></div><div id="hlW2" class="hlW"></div>
+      <div id="hlB1" class="hlB"></div><div id="hlB2" class="hlB"></div>
+      <div id="docShade"></div>
     </div>
   </div>
-</section>
+  <h2 id="p1a" class="t pH">Charging Deserts</h2>
+  <p id="p1b" class="t pB">The Harvard Business School Study also analyzed over 1 million driver reviews and found chargers work about 78% of the time. They have also discovered that there are counties in Washington and Virginia that were deemed ‘charging deserts’.</p>
+  <p id="p2" class="t">These discoveries are interesting because they don’t align with information commonly communicated to the general public about the availability of EV charging stations.<br />So, why do the discrepancies exist?</p>
+  <p id="p3a" class="t pB">A little history: in 2021, <b>President Biden</b> ordered that 50% of new passenger cars and light trucks sold in 2030 be zero-emission, plug-in hybrids included.</p>
+  <p id="p3b" class="t pB">And in 2023, <b>the Department of Energy (DOE)</b> set itself an official target of 160,000 public charging ports by the end of that year. To check whether it hit the target, DOE counted the ports listed in an institution called the Alternative Fuels Data Center (aka AFDC), which is also maintained by DOE. In other words, the numbers that the AFDC counted were the government’s measure of its own progress.</p>
+</div>
+<div id="progress"></div>
 
-
-
-
-<section class="afdc" id="afdc" aria-label="Where AFDC's data comes from">
-  <div class="viewport" id="afViewport">
-    <div class="white" id="afWhite"></div>
-    <div class="stage" id="afStage">
-      <!-- the desk's last frame (cloned in by script) sits here first -->
-      <h2 class="af-title" id="afTitle">So, where does AFDC’s Data <em>come from</em>?</h2>
-      <img class="af-charger" id="afCharger" src="assets/afdc/charger-side.svg" alt="" />
-      <img class="af-tilt" id="afTilt" src="assets/afdc/charger-tilt.svg" alt="" />
-      <img class="af-car" id="afCar" src="assets/afdc/car-side.svg" alt="An electric car drives in" />
-      <img class="af-plus" id="afPlus1" src="assets/afdc/plus.svg" alt="" style="left:1451px;top:395px;width:56px;height:56px" />
-      <img class="af-plus" id="afPlus2" src="assets/afdc/plus.svg" alt="" style="left:1501px;top:353px;width:35px;height:35px" />
-      <img class="af-plus" id="afPlus3" src="assets/afdc/plus.svg" alt="" style="left:1455px;top:325px;width:35px;height:35px" />
-      <div id="afGrid"></div>
-      <img class="af-top" id="afTop" src="assets/afdc/charger-top.svg" alt="A charger seen from above" />
-      <div id="afBig" aria-hidden="true"></div>
-      <!-- Figma 716-93131: how AFDC collects its data, then the counts over time -->
-      <img class="af-slide" src="assets/afdc/m1.jpg" alt="AFDC uses 3 methods: charging network API, operator CSV files, manual collection" />
-      <img class="af-slide" src="assets/afdc/m2.jpg" alt="As of Q2 2024, 63.8% of records were updated daily through network APIs, 30.3% by CSV files, 5.9% manually" />
-      <img class="af-slide" src="assets/afdc/m3.jpg" alt="Secondary sources such as ChargePoint and Tesla send their data straight to AFDC" />
-      <img class="af-slide" src="assets/afdc/t1.jpg" alt="Year after year, more public charging stations appear in AFDC's database. But do increases in registered counts always reflect new installations?" />
-      <img class="af-slide" src="assets/afdc/t2.jpg" alt="" />
-      <img class="af-slide" src="assets/afdc/t3.jpg" alt="" />
-      <img class="af-slide" src="assets/afdc/t4.jpg" alt="Chargers added over time" />
-      <!-- Figma 716-93156: Reality 1, the omitted chargers -->
-      <img class="af-slide" src="assets/afdc/r1.jpg" alt="Reality 1: The omitted chargers. According to the EIA, some chargers are added to AFDC months or even years after they start operating." />
-      <img class="af-slide" src="assets/afdc/r2.jpg" alt="California fills the gap: since 2024 the CEC has added data from sources beyond AFDC, such as PlugShare." />
-      <img class="af-slide" src="assets/afdc/r3.jpg" alt="The 2024 jump, explained: only 24,202 of the added chargers were new; 23,142 were built before 2024." />
-      <img class="af-slide" src="assets/afdc/r4.jpg" alt="Closer look into Pittsburgh's First Avenue Garage, a single location listed in AFDC's data." />
-    </div>
-  </div>
-</section>
-
+<script src="vendor/gsap.min.js"></script>
 <script>
-(() => {
+{
   const $ = id => document.getElementById(id);
-  const hook = $("hook"), viewport = $("viewport"), stage = $("stage");
-  const el = {
-    dashes: $("dashes"), car: $("car"), carOn: $("carOn"), beam04: $("beam04"), beam05: $("beam05"),
-    flood06: $("flood06"), fadeBottom: $("fadeBottom"), statement: $("statement"), quote: $("quote"),
-    yellow: $("yellow"), question: $("question"), hint: $("hint"),
-  };
-  const qGrad = el.question.querySelector(".grad"), qSolid = el.question.querySelector(".solid");
+  const stage = $("stage"), bg = $("bg");
 
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const seg = (p, a, b) => clamp((p - a) / (b - a));            // 0..1 within [a,b]
-  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-  const lerp = (a, b, t) => a + (b - a) * t;
-
-  // Figma frame positions (artboard px)
-  const CAR_PAD = 20, CAR_H = 467;
-  let CAR_START = -520;
-  const CAR_ENTER = -260, CAR_REST = 60;                        // car's visual top
-
+  /* ---------- fit the 1920×1080 stage to the window ---------- */
   function fit() {
-    const s = Math.min(innerWidth / 1920, viewport.clientHeight / 1080);
-    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
-    // start the car fully above the visible area, however tall the screen is
-    const extraAbove = (viewport.clientHeight / s - 1080) / 2;
-    CAR_START = Math.min(-520, -extraAbove - CAR_H);
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const ox = (innerWidth - 1920 * s) / 2, oy = (innerHeight - 1080 * s) / 2;
+    stage.style.transform = `translate(${ox}px, ${oy}px) scale(${s})`;
   }
-  const Q_FLOOD = { cx: 1310, top: 617, w: 1046 };              // 06
-  const Q_FINAL = { cx: 960,  top: 388, w: 1102 };              // 07
+  addEventListener("resize", fit); fit();
 
-  function render() {
-    const total = hook.offsetHeight - viewport.clientHeight;
-    const p = clamp(-hook.getBoundingClientRect().top / total);
+  /* ---------- state helpers ---------- */
+  const HID = { autoAlpha: 0, y: 22, filter: "blur(8px)" };          // text before it appears
+  const SHOW = { autoAlpha: 1, y: 0, x: 0, filter: "blur(0px)" };
+  const OUT = { autoAlpha: 0, y: -14, filter: "blur(6px)" };          // text after it leaves
+  const ON = { autoAlpha: 1 }, OFF = { autoAlpha: 0 }, GONE = { autoAlpha: 0, _t: { d: 0.01 } };
+  const txt = (at = 0.35, d = 1.0) => ({ _t: { at, d, e: "power3.out" } });
+  const show = (at, d) => ({ ...SHOW, ...txt(at, d) });
+  const out = (at = 0, d = 0.55) => ({ ...OUT, _t: { at, d, e: "power2.in" } });
 
-    // 01→03 car drives in and settles
-    const enter = ease(seg(p, .04, .16)), roll = ease(seg(p, .16, .28));
-    const carTop = p < .16 ? lerp(CAR_START, CAR_ENTER, enter) : lerp(CAR_ENTER, CAR_REST, roll);
-    el.car.style.transform = `translateY(${carTop - CAR_PAD - 40}px)`;
-
-    // road keeps moving under the car
-    el.dashes.style.backgroundPosition = `0 ${(-40 - p * 3600) % 120}px`;
-
-    // 03 statement
-    const stIn = seg(p, .24, .32), stDim = seg(p, .52, .60), stOut = seg(p, .64, .70);
-    el.statement.style.opacity = (stIn * lerp(1, .35, stDim) * (1 - stOut)).toFixed(3);
-
-    // 04 headlights on
-    el.carOn.style.opacity = seg(p, .38, .42);
-    const b4 = seg(p, .40, .48), b5 = seg(p, .50, .58);
-    el.beam04.style.opacity = (b4 * (1 - b5)).toFixed(3);
-
-    // 05 beam widens, question rises out of the light
-    const flood = seg(p, .64, .74);
-    el.beam05.style.opacity = (b5 * (1 - flood)).toFixed(3);
-    const qIn = seg(p, .54, .62), qOut = seg(p, .64, .70);
-    el.quote.style.opacity = (qIn * (1 - qOut)).toFixed(3);
-
-    // 06 light floods the page
-    el.flood06.style.opacity = flood.toFixed(3);
-    el.fadeBottom.style.opacity = (1 - flood).toFixed(3);
-
-    // 06→07 question moves to center on yellow
-    const qShow = seg(p, .70, .78), settle = ease(seg(p, .82, .94));
-    const w = lerp(Q_FLOOD.w, Q_FINAL.w, settle);
-    el.question.style.width = w + "px";
-    el.question.style.transform =
-      `translate(${lerp(Q_FLOOD.cx, Q_FINAL.cx, settle) - w / 2}px, ${lerp(Q_FLOOD.top, Q_FINAL.top, settle)}px)`;
-    el.question.style.opacity = qShow.toFixed(3);
-    qSolid.style.opacity = settle.toFixed(3);
-    qGrad.style.opacity = (1 - settle).toFixed(3);
-
-    const y = seg(p, .82, .92);
-    el.yellow.style.opacity = y.toFixed(3);
-    viewport.style.background = y > .5 ? "var(--yellow)" : "var(--night)";
-
-    el.hint.style.opacity = (1 - seg(p, .01, .05)).toFixed(3);
-  }
-
-  let ticking = false;
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { render(); ticking = false; }); } };
-  addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("resize", () => { fit(); render(); });
-  fit(); render();
-})();
-
-/* ---------- 2 · Desk / case file ---------- */
-(() => {
-  const $ = id => document.getElementById(id);
-  const desk = $("desk"), viewport = $("deskViewport"), stage = $("deskStage");
-  const scenes = ["sc1", "sc1b", "sc2", "sc3", "sc4"].map($);    // lit desk, glow desk, ep1, ep2, ep3
-  const firstScene = stage.querySelector(".scene.first");
-  const eps = [$("ep1"), $("ep2"), $("ep3")];
-  const caseText = $("caseText"), source = $("source"), yellow = $("deskYellow"), deskLayer = $("deskLayer"), deskTitle = $("deskTitle");
-  // the sticky stage plays the podcast first, then pans right to the case file
-  const SPLIT = 1100 / 2700;
-  const tableCam = $("tableCam");
-  const rawProgress = () => clamp(-desk.getBoundingClientRect().top / (desk.offsetHeight - viewport.clientHeight));
-
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const seg = (p, a, b) => clamp((p - a) / (b - a));
-  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const mix = (c1, c2, t) => "rgb(" + c1.map((v, i) => Math.round(lerp(v, c2[i], t))).join(",") + ")";
-
-  // when each scene fades in over the one below it (scroll progress 0..1)
-  const FADES = [[.0, .001], [.13, .19], [.30, .34], [.50, .55], [.74, .79]];
-  // where the reader rests on each episode (prev / next / bubble jump here)
-  const REST = [.40, .64, .88];
-
-  // desk → podcast: zoom the lit desk so its iPad lands where the close-up iPad sits
-  // (Figma: iPad 621,647 @313w on the desk → 1046,253 @591w in the close-up)
-  const K = 591.27 / 313.36;
-  const ZOOM = { k: K, tx: 1046 - K * 621.14, ty: 253.45 - K * 647.05 };
-  // podcast → file: the camera pulls back onto the table and slides over to the folder beside the iPad
-  // (table folder ≈ 981–1295 × 592–1018 → close-up closed folder 916–1444 × 295–906)
-  const KF = 611 / 426;
-  const ZOOM_FOLDER = { k: KF, tx: 1180 - KF * 1138, ty: 600 - KF * 805 };
-  const PULLBACK = .85;   // how far the camera backs off mid-move (1 = no pull-back)
-
-  const GRAY1 = [74, 74, 74], GRAY2 = [94, 94, 94], GRAY3 = [94, 94, 94], NIGHT = [16, 22, 32];
-
-  /* ---------- podcast player ---------- */
-  const player = $("player"), pStatus = $("pStatus"), pWave = $("pWave"), pSeek = $("pSeek"),
-        pFill = $("pFill"), pKnob = $("pKnob"), pElapsed = $("pElapsed"), pDuration = $("pDuration"),
-        pPrev = $("pPrev"), pPlay = $("pPlay"), pNext = $("pNext"), pBubble = $("pBubble");
-
-  // waveform bars from the Figma iPad: [x, y, height] in artboard px
-  const BARS = [[1093,500,11.4],[1101,494.3,22.7],[1108,487.2,36.9],[1115,497.6,16.1],[1122,490.5,30.3],[1130,478.7,53.9],[1137,494.3,22.7],[1144,485.8,39.7],[1152,498.1,15.1],[1159,499.1,13.2],[1166,492,27.4],[1173,482.5,46.4],[1181,495.7,19.9],[1188,487.7,35.9],[1195,475.4,60.5],[1203,488.7,34.1],[1210,496.2,18.9],[1217,500.5,10.4],[1224,491,29.3],[1232,483,45.4],[1239,494.3,22.7],[1246,499.1,13.2],[1254,493.9,23.7],[1261,483.4,44.5],[1268,497.2,17],[1275,491.5,28.4],[1283,495.3,20.8],[1290,501.4,8.5],[1297,499.5,12.3],[1305,497.2,17],[1312,493.4,24.6],[1319,499.1,13.2],[1326,500.5,10.4],[1334,494.8,21.8],[1341,500,11.4],[1348,502.4,6.6],[1356,499.1,13.2],[1363,500.5,10.4],[1370,502.4,6.6],[1377,502.8,5.7]];
-  const bars = BARS.map(([x, y, h]) => {
-    const i = document.createElement("i");
-    i.style.left = x + "px"; i.style.top = y + "px"; i.style.height = h + "px";
-    pWave.appendChild(i);
-    return i;
-  });
-
-  const TRACKS = [1, 2, 3].map(n => {
-    const a = new Audio(`assets/audio/podcast-${n}.mp3`);
-    a.preload = "metadata";
-    return a;
-  });
-  let cur = 0;               // episode shown on the iPad
-  let live = false;          // player is on screen and interactive
-  let userPaused = false;    // the reader paused this episode themselves
-  const finished = [false, false, false];   // don't auto-restart an episode that already played through
-  let waitingForGesture = false;
-
-  const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
-
-  function paintPlayer() {
-    const a = TRACKS[cur];
-    const d = isFinite(a.duration) ? a.duration : 0;
-    const frac = d ? clamp(a.currentTime / d) : 0;
-    pFill.style.width = (frac * 299) + "px";
-    pKnob.style.left = (frac * 299) + "px";
-    bars.forEach((b, i) => b.classList.toggle("on", (i + .5) / bars.length <= frac));
-    pElapsed.textContent = fmt(a.currentTime);
-    pDuration.textContent = fmt(d);
-    const playing = !a.paused;
-    pStatus.textContent = playing ? "●  PLAYING" : "●  PAUSED";
-    pPlay.setAttribute("aria-pressed", String(playing));
-    pPlay.setAttribute("aria-label", playing ? "Pause" : "Play");
-    pSeek.setAttribute("aria-valuenow", String(Math.round(frac * 100)));
-  }
-
-  function loop() { paintPlayer(); if (!TRACKS[cur].paused) requestAnimationFrame(loop); }
-
-  function play() {
-    const a = TRACKS[cur];
-    if (a.ended) a.currentTime = 0;
-    return a.play().then(() => { waitingForGesture = false; requestAnimationFrame(loop); paintPlayer(); });
-  }
-  function pause() { TRACKS[cur].pause(); paintPlayer(); }
-
-  // Browsers only allow sound after the reader has clicked or pressed a key on the page.
-  // If autoplay is refused, start on the very next click / key / tap instead.
-  function autoPlay() {
-    play().catch(() => {
-      paintPlayer();
-      if (waitingForGesture) return;
-      waitingForGesture = true;
-      const resume = () => {
-        ["pointerdown", "keydown", "touchend"].forEach(t => removeEventListener(t, resume, true));
-        if (live && !userPaused && TRACKS[cur].paused) play().catch(() => {});
-        waitingForGesture = false;
-      };
-      ["pointerdown", "keydown", "touchend"].forEach(t => addEventListener(t, resume, true));
-    });
-  }
-
-  // switch the iPad to another episode (from scrolling or the buttons)
-  function setEpisode(i) {
-    if (i === cur) return;
-    TRACKS[cur].pause();
-    cur = i;
-    TRACKS[cur].currentTime = 0;
-    userPaused = false;
-    finished[cur] = false;
-    paintPlayer();
-  }
-
-  function scrollToEpisode(i) {
-    const total = desk.offsetHeight - viewport.clientHeight;
-    scrollTo({ top: desk.offsetTop + REST[i] * SPLIT * total, behavior: "smooth" });
-  }
-
-  pPlay.addEventListener("click", () => {
-    if (TRACKS[cur].paused) { userPaused = false; finished[cur] = false; play().catch(() => {}); }
-    else { userPaused = true; pause(); }
-  });
-  pPrev.addEventListener("click", () => {
-    const a = TRACKS[cur];
-    if (a.currentTime > 2 || cur === 0) { a.currentTime = 0; paintPlayer(); return; }
-    setEpisode(cur - 1); scrollToEpisode(cur);
-  });
-  const goNext = () => {
-    if (cur === TRACKS.length - 1) {          // last episode → the camera moves over to the case file
-      const total = desk.offsetHeight - viewport.clientHeight;
-      scrollTo({ top: desk.offsetTop + (SPLIT + .11 * (1 - SPLIT)) * total, behavior: "smooth" });
-      return;
-    }
-    setEpisode(cur + 1); scrollToEpisode(cur);
-    play().catch(() => {});
+  // Every layer's starting values. Steps below only list what changes.
+  const BASE = {
+    bg: { backgroundColor: "#101620" },
+    road: { autoAlpha: 1 }, roadFade: { autoAlpha: 1 },
+    car: { autoAlpha: 0, y: -500 },
+    glow: { autoAlpha: 0 },
+    beam: { autoAlpha: 0, scaleX: 0.68, scaleY: 0.67, transformOrigin: "663px 22px" },
+    flood: { autoAlpha: 0, y: 60 },
+    yellow: { autoAlpha: 0 },
+    tTitle: SHOW, tDate: SHOW,
+    tS1: HID, tS2: HID,
+    tQ: { ...HID, x: 350, y: 262 + 22, scale: 0.8205, transformOrigin: "50% 50%" },
+    desk: { autoAlpha: 0, scale: 1.06, x: -57.6, y: -32.4 },
+    deskDim: ON, deskLit: OFF, tDesk: HID,
+    spot: { autoAlpha: 0, scale: 0.85, rotation: -31 },
+    ipod1: { autoAlpha: 0, x: -492.5, y: 234, scale: 0.5, transformOrigin: "405px 478px" },
+    ipod2: { autoAlpha: 0, x: 0, y: 0 }, ipod3: { autoAlpha: 0, x: 0, y: 0 },
+    e1a: HID, e1b: HID, e1c: HID, e1d: HID, e2a: HID, e2b: HID, e3a: HID, e3b: HID,
+    podCtl: OFF, listen: OFF,
+    folderCam: { autoAlpha: 0, x: 0, y: 0, scale: 1 },
+    spot2: { autoAlpha: 1, rotation: -31 },
+    fScene: { x: 240, autoAlpha: 0 },
+    fBack: { autoAlpha: 0, scaleX: 0.82, scaleY: 0.96, transformOrigin: "0% 50%" },
+    docSmall: { autoAlpha: 0, scale: 0.92, transformOrigin: "50% 50%" },
+    cover: { rotationY: 0, x: 0, y: 0 },
+    docWrap: { autoAlpha: 0, x: -485, y: -30, rotationY: 0, scale: 1 },
+    hlW1: OFF, hlW2: OFF, hlB1: { scaleX: 0 }, hlB2: { scaleX: 0 }, docShade: OFF,
+    docEO: OFF, docDOE: OFF,
+    p1a: HID, p1b: HID, p2: HID, p3a: HID, p3b: HID,
   };
-  pNext.addEventListener("click", goNext);
-  pBubble.addEventListener("click", goNext);
 
-  function seekFromEvent(e) {
-    const r = pSeek.getBoundingClientRect();
-    const a = TRACKS[cur];
-    if (!isFinite(a.duration)) return;
-    a.currentTime = clamp((e.clientX - r.left) / r.width) * a.duration;
-    paintPlayer();
-  }
-  pSeek.addEventListener("click", seekFromEvent);
-  pSeek.addEventListener("keydown", e => {
-    const a = TRACKS[cur];
-    if (e.key === "ArrowRight") { a.currentTime = Math.min(a.duration || 0, a.currentTime + 2); paintPlayer(); }
-    if (e.key === "ArrowLeft") { a.currentTime = Math.max(0, a.currentTime - 2); paintPlayer(); }
-  });
-
-  TRACKS.forEach((a, i) => {
-    a.addEventListener("loadedmetadata", () => { if (i === cur) paintPlayer(); });
-    a.addEventListener("ended", () => { finished[i] = true; if (i === cur) paintPlayer(); });
-  });
-
-  /* ---------- scroll scene ---------- */
-  function fit() {
-    const s = Math.min(innerWidth / 1920, viewport.clientHeight / 1080);
-    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
-  }
-
-  function render() {
-    const top = desk.getBoundingClientRect().top;
-    const raw = rawProgress();
-    const p = clamp(raw / SPLIT);                          // podcast part
-    const pf = (raw - SPLIT) / (1 - SPLIT);              // case-file part (negative before it)
-    const cam = seg(pf, 0, .025);                          // close-up → table
-    const move = ease(seg(pf, .02, .085));                 // across the table to the folder
-    const pan = cam;
-
-    // the hook's yellow hands over to the dark desk
-    yellow.style.opacity = (1 - seg(p, 0, .03)).toFixed(3);
-    deskTitle.style.opacity = (seg(p, .02, .05) * (1 - seg(p, .10, .14))).toFixed(3);
-    deskLayer.style.display = pf >= .1 ? "none" : "block";
-    if (cam > 0) {
-      const back = 1 - (1 - PULLBACK) * Math.sin(move * Math.PI);   // dip out a little mid-move
-      const k = lerp(ZOOM.k, ZOOM_FOLDER.k, move) * back;
-      // keep the point between iPad and folder centred while zoomed out
-      const cx = lerp(1341, 1180, move), cy = lerp(603, 600, move);      // where the target sits on screen
-      const wx = lerp((1341 - ZOOM.tx) / ZOOM.k, 1138, move);           // which table point is there
-      const wy = lerp((603 - ZOOM.ty) / ZOOM.k, 805, move);
-      // never let the table's edges show: keep the scaled image covering the 1920×1080 frame
-      const tx = Math.min(0, Math.max(1920 - k * 1920, cx - k * wx));
-      // (only the top edge is held: the folder sits low on the table, so the camera must be free to go below it —
-      // the table's bottom edge is the same gray as the background, so nothing shows)
-      const ty = Math.min(0, cy - k * wy);
-      tableCam.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
-    }
-    tableCam.style.opacity = cam.toFixed(3);
-    tableCam.style.visibility = cam > 0 ? "visible" : "hidden";
-
-    const f = FADES.map(([a, b]) => seg(p, a, b));
-    scenes.forEach((img, i) => {
-      img.style.opacity = f[i].toFixed(3);
-      // once the next scene fully covers this one, hide it so it can't show outside the artboard
-      img.style.visibility = i + 1 < f.length && f[i + 1] >= 1 ? "hidden" : "visible";
-    });
-    firstScene.style.visibility = f[0] >= 1 ? "hidden" : "visible";
-
-    const z = ease(seg(p, .20, .30));
-    scenes[1].style.transform = `translate(${lerp(0, ZOOM.tx, z)}px, ${lerp(0, ZOOM.ty, z)}px) scale(${lerp(1, ZOOM.k, z)})`;
-
-    // letterbox color follows the scene edges (gray desk → night)
-    if (cam <= 0) viewport.style.background = f[2] > 0 ? mix(GRAY3, NIGHT, f[2]) : mix(GRAY2, GRAY3, f[1]);
-
-    // podcast text + player
-    const textOn = seg(p, .32, .36) * (1 - cam);
-    caseText.style.opacity = textOn.toFixed(3);
-    source.style.opacity = textOn.toFixed(3);
-    source.style.pointerEvents = textOn > .5 ? "auto" : "none";
-    const e = [1 - f[3], f[3] * (1 - f[4]), f[4]];
-    eps.forEach((el, i) => { el.style.opacity = e[i].toFixed(3); });
-
-    player.style.opacity = (f[2] * (1 - cam)).toFixed(3);
-    if (cam > 0) viewport.style.background = "rgb(94,94,94)";
-    const onScreen = top < viewport.clientHeight && top > -desk.offsetHeight;
-    live = f[2] > .9 && cam < .4 && onScreen;
-    player.classList.toggle("live", live);
-    [pPrev, pPlay, pNext, pBubble].forEach(b => { b.tabIndex = live ? 0 : -1; });
-    pSeek.tabIndex = live ? 0 : -1;
-
-    // the iPad follows the episode on screen and plays it automatically;
-    // leaving the podcast pauses it
-    setEpisode(f[4] >= .5 ? 2 : f[3] >= .5 ? 1 : 0);
-    if (!live) { if (!TRACKS[cur].paused) pause(); }
-    else if (TRACKS[cur].paused && !userPaused && !finished[cur] && !waitingForGesture) autoPlay();
-  }
-
-  let ticking = false;
-  addEventListener("scroll", () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(() => { render(); ticking = false; }); }
-  }, { passive: true });
-  addEventListener("resize", () => { fit(); render(); });
-  fit(); render(); paintPlayer();
-})();
-
-/* ---------- 3 · Folder / policy (second camera layer of the desk stage) ---------- */
-(() => {
-  const $ = id => document.getElementById(id);
-  const sec = $("desk"), viewport = $("deskViewport"), layer = $("folderLayer");
-  // scene slots (some are handled specially): 0 open folder, 2 daylight report, 3 quotes,
-  // 5 what lies beneath, 6 executive order, 7 160,000 ports, 8 records
-  const scenes = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => $("fs" + i));   // fs1, fs4 no longer exist (null)
-  const spreadGroup = $("spreadGroup"), pageTurn = $("pageTurn"), ptFlap = $("ptFlap"), ptShadow = $("ptShadow");
-  const ptSheen = $("ptSheen"), ptBackSheet = $("ptBackSheet"), ptUnder = $("ptUnder"), ptWrap = $("ptFlapWrap");
-  // build the bendable sheet: N strips, each hinged at the bottom of the one above.
-  // Every strip has a printed front and a plain paper back, so the curl reads as real paper.
-  const STRIPS = 30, SH = 820 / STRIPS, strips = [], faces = [], backs = [];
-  {
-    let parent = $("ptBend");
-    for (let i = 0; i < STRIPS; i++) {
-      const st = document.createElement("div"); st.className = "pt-strip";
-      st.style.top = (i ? SH : 0) + "px"; st.style.height = SH + "px";
-      const hh = (SH + (i < STRIPS - 1 ? 1 : 0)) + "px";      // 1px overlap hides seams
-      const fc = document.createElement("div"); fc.className = "pt-face"; fc.style.height = hh;
-      const bk = document.createElement("div"); bk.className = "pt-face pt-back"; bk.style.height = hh;
-      st.append(fc, bk); parent.appendChild(st);
-      strips.push(st); faces.push(fc); backs.push(bk); parent = st;
-    }
-    // the curled-up corner rides on the bottom strip
-    const wrap = $("ptFlapWrap");
-    wrap.style.top = (-3000 - (STRIPS - 1) * SH) + "px";
-    strips[STRIPS - 1].appendChild(wrap);
-  }
-  const PT_BG = 'url("assets/folder-v2/p18.jpg")';
-  // bend(s): 0 flat → 1 gone. The bottom lifts first and rolls up the page; each part of the sheet
-  // swings up to 180° (lying back-up over the page) and on to 270° (over the top edge, hanging down
-  // behind the pad), where it is hidden behind the documents.
-  let keepPoly = [[0, 0], [638, 0], [638, 820], [0, 820]];
-  function bend(s) {
-    let prev = 0, y = 0, z = 0, lowest = 820;
-    for (let i = 0; i < STRIPS; i++) {
-      const u = (i + 1) / STRIPS;
-      const v = clamp(1.9 * s - .9 * (1 - u));
-      const th = 270 * v * v * (3 - 2 * v);
-      strips[i].style.transform = `rotateX(${(th - prev).toFixed(2)}deg)`;
-      prev = th;
-      const r = th * Math.PI / 180;
-      const z0 = z;
-      y += SH * Math.cos(r); z += SH * Math.sin(r);
-      if (th < 1) lowest = y;
-      // a strip that has dropped behind the pad is hidden by the documents in front of it
-      const behind = (z0 + z) / 2 < -0.5;
-      const c = Math.cos(r);
-      const shade = (.32 * (1 - Math.abs(c))).toFixed(3);
-      faces[i].style.visibility = behind ? "hidden" : "visible";
-      backs[i].style.visibility = behind ? "hidden" : "visible";
-      faces[i].style.background = `linear-gradient(rgba(30,30,32,${shade}), rgba(30,30,32,${shade})), ` +
-        `${PT_BG} -1126px ${-(160 + i * SH)}px / 1920px 1080px no-repeat`;
-      backs[i].style.background = `linear-gradient(rgba(30,30,32,${shade}), rgba(30,30,32,${shade})), #f1f0ec`;
-      faces[i].style.clipPath = poly(keepPoly, 0, -i * SH);
-    }
-    // soft shadow on the next page under the lifted part
-    const lifted = clamp(s * 2) * (1 - clamp((s - .75) / .25));
-    ptShadow.style.top = "0px";
-    ptShadow.style.height = Math.max(0, Math.min(820, lowest + 50)) + "px";
-    ptShadow.style.opacity = lifted.toFixed(3);
-  }
-  // corner peel (reference: the user's page-curl frames): the bottom-right corner is drawn up and to the
-  // left; the fold line sweeps across the page and the curled-back sheet follows it off the page.
-  const PW = 638, PH = 820, WO = 3000;            // WO: the flap layer's offset around the page
-  const RECT = [[0, 0], [PW, 0], [PW, PH], [0, PH]];
-  const PEEL_DIR = (() => { const x = -0.79, y = -0.61, l = Math.hypot(x, y); return [x / l, y / l]; })();
-  // fold distance at which the whole sheet has come off the page (fold passes the top-left corner)
-  const FULL = -2 * (PW * PEEL_DIR[0] + PH * PEEL_DIR[1]);
-  function clipHalf(poly, m, n, keepPositive) {
-    const side = q => ((q[0] - m[0]) * n[0] + (q[1] - m[1]) * n[1]) * (keepPositive ? 1 : -1);
-    const out = [];
-    for (let i = 0; i < poly.length; i++) {
-      const a = poly[i], b = poly[(i + 1) % poly.length], sa = side(a), sb = side(b);
-      if (sa >= 0) out.push(a);
-      if ((sa >= 0) !== (sb >= 0)) { const k = sa / (sa - sb); out.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); }
-    }
-    return out;
-  }
-  const poly = (pts, dx = 0, dy = 0) => pts.length < 3 ? "polygon(0 0, 0 0, 0 0)" :
-    "polygon(" + pts.map(([x, y]) => `${(x + dx).toFixed(1)}px ${(y + dy).toFixed(1)}px`).join(", ") + ")";
-  // d: how far the corner has travelled (px). Fold = perpendicular bisector of corner → its new spot.
-  function peel(d) {
-    const n = PEEL_DIR;
-    const M = [PW + n[0] * d / 2, PH + n[1] * d / 2];
-    keepPoly = clipHalf(RECT, M, n, true);
-    const lifted = clipHalf(RECT, M, n, false);
-    const flap = lifted.map(([x, y]) => { const k = 2 * ((x - M[0]) * n[0] + (y - M[1]) * n[1]); return [x - k * n[0], y - k * n[1]]; });
-    ptFlap.style.clipPath = poly(flap, WO, WO);
-    // the back of the sheet: shaded where it rolls over at the fold, bright across the middle,
-    // a little grey toward the lifted corner — drawn on a strip laid along the fold
-    const span = Math.max(40, d / 2);
-    const phi = Math.atan2(n[1], n[0]) * 180 / Math.PI;
-    ptSheen.style.transform = `translate(${(M[0] + WO).toFixed(1)}px, ${(M[1] + WO).toFixed(1)}px) rotate(${phi.toFixed(2)}deg) translate(0, -3000px)`;
-    const st = (o, c) => `${c} ${o.toFixed(1)}px`;
-    ptSheen.style.background = "linear-gradient(to right, " +
-      [st(0, "#cfcfcc"), st(Math.min(24, span * .2), "#ededeb"), st(span * .4, "#ffffff"), st(span * .85, "#f7f7f5"), st(span * 1.05, "#e9e9e6")].join(", ") + ")";
-    ptFlap.style.background = "#e9e9e6";
-  }
-  const cover = $("cover"), coverShade = $("coverShade"), spine = $("spine");
-  const texts = [...layer.querySelectorAll(".ptext")].map(el => ({ el, in: el.dataset.in.split(" ").map(Number) }));
-
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const seg = (p, a, b) => clamp((p - a) / (b - a));
-  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const mix = (c1, c2, t) => "rgb(" + c1.map((v, i) => Math.round(lerp(v, c2[i], t))).join(",") + ")";
-
-  const SPLIT = 1100 / 2700, NEVER = [2, 3];
-  const FADES = [
-    NEVER,          // 1 (removed: lifted report)
-    [.40, .45],     // 2 daylight report
-    [.50, .54],     // 3 quotes highlighted
-    NEVER,          // 4 (replaced by the live page turn)
-    [.599, .600],   // 5 what lies beneath — appears under the turning page
-    [.76, .80],     // 6 executive order (2021 goal)
-    [.85, .89],     // 7 160,000 ports
-    [.94, .98],     // 8 pages → records
+  /* ---------- the steps ---------- */
+  const STEPS = [
+    { name: "title" },
+    { name: "car rolls in", dur: 1.4, to: {
+        tTitle: out(0, 0.6), tDate: out(0, 0.5),
+        car: { autoAlpha: 1, y: 0, _t: { at: 0.15, d: 1.9, e: "power2.out" } },
+        tS1: show(0.75) } },
+    { name: "the question spreads", to: { tS2: show(0.05) } },
+    { name: "headlights on", dur: 0.9, to: {
+        beam: { autoAlpha: 1, _t: { d: 0.9, e: "power1.out" } }, glow: { autoAlpha: 1, _t: { d: 0.5 } },
+        tS1: { autoAlpha: 0.65, _t: { d: 0.8 } }, tS2: { autoAlpha: 0.65, _t: { d: 0.8 } } } },
+    { name: "beam widens, question appears", dur: 1.3, to: {
+        tS1: out(0, 0.6), tS2: out(0.05, 0.6),
+        beam: { scaleX: 1, scaleY: 1, _t: { at: 0.1, d: 1.3, e: "power2.inOut" } },
+        tQ: { autoAlpha: 1, y: 262, filter: "blur(0px)", _t: { at: 0.55, d: 1.0, e: "power3.out" } } } },
+    { name: "light floods the page", dur: 1.3, to: {
+        flood: { autoAlpha: 0.82, y: 0, _t: { d: 1.4, e: "power2.out" } },
+        beam: { scaleX: 1.45, scaleY: 1.25, autoAlpha: 0, _t: { d: 1.4, e: "power2.out" } } } },
+    { name: "the research question", dur: 1.5, to: {
+        bg: { backgroundColor: "#fec81c", _t: { at: 0.25, d: 1.2 } },
+        yellow: { autoAlpha: 1, _t: { at: 0.1, d: 1.3, e: "power1.inOut" } },
+        tQ: { x: 0, y: 0, scale: 1, _t: { at: 0.15, d: 1.4, e: "power3.inOut" } } } },
+    { name: "the desk", dur: 1.4, to: {
+        bg: { backgroundColor: "#5e5e5e", _t: { at: 0.9, d: 0.9 } },
+        yellow: { autoAlpha: 0, _t: { at: 0.2, d: 0.6, e: "power1.in" } },
+        tQ: { ...OUT, _t: { d: 0.5, e: "power2.in" } },
+        road: GONE, roadFade: GONE, car: GONE, beam: GONE, flood: GONE, glow: GONE,
+        desk: { autoAlpha: 1, scale: 1, x: 0, y: 0, _t: { at: 0.75, d: 1.5, e: "power2.out" }, _a: { at: 0.75, d: 0.9 } },
+        tDesk: show(1.35, 1.1) },
+      fx(tl) { tl.to(bg, { backgroundColor: "#101620", duration: 0.55, ease: "power1.inOut" }, 0.1); } },
+    { name: "the lamp flickers on", dur: 1.2, to: { tDesk: out(0, 0.5), deskLit: { autoAlpha: 1, _t: { d: 1.1 } } },
+      fx(tl) { tl.fromTo("#deskLit", { autoAlpha: 0 }, { keyframes: [ { autoAlpha: 0.75, duration: 0.07 }, { autoAlpha: 0.08, duration: 0.09 }, { autoAlpha: 0.9, duration: 0.06 }, { autoAlpha: 0.3, duration: 0.12 }, { autoAlpha: 1, duration: 0.35 } ], ease: "none" }, 0.25); } },
+    { name: "zoom into the podcast", dur: 1.5, to: {
+        bg: { backgroundColor: "#101620", _t: { at: 0.35, d: 1.0 } },
+        desk: { scale: 2.0, x: -257, y: -1066, autoAlpha: 0, _t: { d: 1.5, e: "power3.inOut" }, _a: { at: 0.45, d: 0.8 } },
+        spot: { autoAlpha: 1, scale: 1, _t: { at: 0.5, d: 1.1, e: "power2.out" } },
+        ipod1: { autoAlpha: 1, x: 0, y: 0, scale: 1, _t: { d: 1.5, e: "power3.inOut" }, _a: { at: 0.25, d: 0.6 } },
+        e1a: show(1.0), e1b: show(1.25), e1c: show(1.4, 1.1), e1d: show(1.55), podCtl: ON, listen: { autoAlpha: 1, _t: { at: 1.8, d: 0.8 } } } },
+    { name: "episode 2", dur: 0.9, to: {
+        e1a: out(), e1b: out(0.04), e1c: out(0.08), e1d: out(0.12),
+        ipod1: { autoAlpha: 0, _t: { at: 0.15, d: 0.6 } }, ipod2: { autoAlpha: 1, _t: { at: 0.15, d: 0.6 } },
+        e2a: show(0.55), e2b: show(0.75), listen: { autoAlpha: 0, _t: { d: 0.4 } } } },
+    { name: "episode 3", dur: 0.9, to: {
+        e2a: out(), e2b: out(0.05),
+        ipod2: { autoAlpha: 0, _t: { at: 0.15, d: 0.6 } }, ipod3: { autoAlpha: 1, _t: { at: 0.15, d: 0.6 } },
+        e3a: show(0.55), e3b: show(0.75) } },
+    { name: "the folder", dur: 1.3, to: {
+        e3a: out(), e3b: out(0.05), podCtl: OFF,
+        ipod3: { autoAlpha: 0, x: -320, _t: { d: 0.7, e: "power2.in" } },
+        spot: { autoAlpha: 0, x: -60, _t: { at: 0.6, d: 0.8 } },
+        folderCam: { autoAlpha: 1, _t: { at: 0.5, d: 0.5 } },
+        fScene: { x: 0, autoAlpha: 1, _t: { at: 0.55, d: 1.1, e: "power3.out" }, _a: { at: 0.55, d: 0.5 } } } },
+    { name: "the folder opens", dur: 1.6, to: {
+        cover: { rotationY: -180, _t: { d: 1.6, e: "power2.inOut" } },
+        fBack: { autoAlpha: 1, scaleX: 1, scaleY: 1, _t: { d: 1.1, e: "power2.out" } },
+        docSmall: { autoAlpha: 1, scale: 1, _t: { at: 0.25, d: 1.1, e: "power2.out" } } } },
+    { name: "zoom onto the report", dur: 1.6, to: {
+        bg: { backgroundColor: "#efebe3", _t: { at: 0.4, d: 1.0 } },
+        folderCam: { scale: 1.568, x: -1032, y: -475, autoAlpha: 0, _t: { d: 1.6, e: "power3.inOut" }, _a: { at: 0.9, d: 0.6 } },
+        docWrap: { autoAlpha: 1, _t: { at: 1.0, d: 0.55 } } } },
+    { name: "the report slides over", dur: 1.4, to: {
+        docWrap: { x: 0, y: 0, _t: { d: 1.3, e: "power3.inOut" } },
+        hlW1: { autoAlpha: 1, _t: { at: 0.9, d: 0.7 } }, hlW2: { autoAlpha: 1, _t: { at: 0.9, d: 0.7 } },
+        hlB1: { scaleX: 1, _t: { at: 1.2, d: 0.6, e: "power2.inOut" } }, hlB2: { scaleX: 1, _t: { at: 1.65, d: 0.45, e: "power2.inOut" } },
+        p1a: show(0.7), p1b: show(0.9) } },
+    { name: "why the discrepancies", dur: 1.0, to: { p1a: out(), p1b: out(0.05), p2: show(0.45) } },
+    { name: "the page turns", dur: 1.4, to: {
+        docEO: { autoAlpha: 1, _t: { d: 0.01 } },
+        docWrap: { rotationY: -96, autoAlpha: 0, _t: { d: 1.3, e: "power2.in" }, _a: { at: 1.1, d: 0.2 } },
+        docShade: { autoAlpha: 1, _t: { d: 1.2, e: "power1.in" } },
+        p2: { autoAlpha: 0.45, _t: { d: 0.8 } } } },
+    { name: "a little history", dur: 1.0, to: { p2: out(), p3a: show(0.45), docWrap: { autoAlpha: 0, _t: { d: 0.01 } } } },
+    { name: "160,000 ports", dur: 1.0, to: { p3b: show(0.6), docDOE: { autoAlpha: 1, _t: { at: 0.05, d: 0.6 } }, docEO: { autoAlpha: 0, _t: { at: 0.05, d: 0.6 } } },
+      fx(tl) {   // flicker, then the new page settles
+        tl.fromTo("#docDOE", { autoAlpha: 0 }, { keyframes: [ { autoAlpha: 0.85, duration: 0.06 }, { autoAlpha: 0.05, duration: 0.08 }, { autoAlpha: 0.7, duration: 0.05 }, { autoAlpha: 0.15, duration: 0.1 }, { autoAlpha: 1, duration: 0.3 } ], ease: "none" }, 0.05);
+        tl.fromTo("#docEO", { autoAlpha: 1 }, { keyframes: [ { autoAlpha: 0.2, duration: 0.06 }, { autoAlpha: 0.9, duration: 0.08 }, { autoAlpha: 0.1, duration: 0.05 }, { autoAlpha: 0.6, duration: 0.1 }, { autoAlpha: 0, duration: 0.3 } ], ease: "none" }, 0.05);
+      } },
   ];
 
-  // every document sits exactly where the Harvard page does in scene 17 (1126,160 · 638×820)
-  // (final Figma 716-90422: scene 20 doc at 1115, 21 at 1119.7/129.8, 22 at 1143, 23 at 1128 · 634w)
-  const K = 638 / 634;
-  const ALIGN = {
-    5: `translate(${1126 - K * 1119.67}px, ${160 - K * 129.83}px) scale(${K})`,
-    6: `translate(${1126 - K * 1119.67}px, ${160 - K * 129.83}px) scale(${K})`,
-    7: `translate(${1126 - K * 1143}px, ${160 - K * 160}px) scale(${K})`,
-    8: `translate(${1126 - K * 1128}px, ${160 - K * 160}px) scale(${K})`,
+  /* ---------- engine ---------- */
+  const audio = new Audio(); audio.preload = "none";
+  const N = STEPS.length;
+  const strip = p => { const o = { ...p }; delete o._t; delete o._a; return o; };
+  function stateAt(i) {
+    const s = {};
+    for (const k in BASE) s[k] = { ...BASE[k] };
+    for (let j = 0; j <= i; j++) for (const k in (STEPS[j].to || {})) Object.assign(s[k], STEPS[j].to[k]);
+    return s;
+  }
+  const target = k => k === "bg" ? bg : $(k);
+  // set the first state without animation
+  { const s0 = stateAt(0); for (const k in s0) gsap.set(target(k), strip(s0[k])); }
+
+  let cur = 0, tl = null, busy = false, queued = 0;
+  const ambient = i => {
+    $("roadDash").classList.toggle("run", i >= 1 && i <= 6);
+    if (i < 9 || i > 11) stopAudio();
+    else if (!audio.paused) { const src = `assets/audio/podcast-${i - 8}.mp3`; if (!audio.src.endsWith(src)) { audio.src = src; audio.play().catch(() => {}); } }
   };
-  Object.entries(ALIGN).forEach(([i, t]) => { scenes[i].style.transformOrigin = "0 0"; scenes[i].style.transform = t; });
 
-  // open folder's page (983–1391 × 364–881) → daylight page (1127–1763 × 160–979)
-  const KZ = (636 / 408 + 819 / 517) / 2;
-  const ZOOM = { k: KZ, tx: 1445 - KZ * 1187, ty: 569.5 - KZ * 622.5 };
-  const NIGHT = [16, 22, 32], DAY = [239, 235, 226];
-
-  function render() {
-    const raw = clamp(-sec.getBoundingClientRect().top / (sec.offsetHeight - viewport.clientHeight));
-    const p = clamp((raw - SPLIT) / (1 - SPLIT));
-    const arrive = seg(p, .08, .1);       // the table camera reaches the folder → folder close-up
-    layer.style.opacity = arrive.toFixed(3);
-    // the table's folder is ~16% narrower than the close-up folder (same height)
-    layer.style.transformOrigin = "1168px 600px";
-    layer.style.transform = "none";       // no stretching: the close-up is shown at its own proportions
-    // display:none (not visibility) so nothing inside — darkness, cover — can leak onto the desk
-    layer.style.display = arrive > 0 ? "block" : "none";
-    if (arrive <= 0) return;
-
-    const f = [1, ...FADES.map(([a, b]) => seg(p, a, b))];
-    scenes.forEach((img, i) => {
-      if (!img) return;
-      img.style.opacity = f[i].toFixed(3);
-      img.style.visibility = f.slice(i + 1).some(v => v >= 1) ? "hidden" : "visible";
-    });
-
-    // the folder opens on its spine: the left cover swings from closed (0°) to flat open (-180°)
-    const open = ease(seg(p, .12, .26));
-    cover.style.transform = `perspective(2600px) rotateY(${-180 * open}deg)`;
-    coverShade.style.opacity = (Math.sin(open * Math.PI) * .9).toFixed(3);
-    spine.style.opacity = seg(open, .75, 1).toFixed(3);      // the fold appears as the cover lands flat
-
-    // the open folder's page zooms up into the daylight page
-    const z = ease(seg(p, .31, .40));
-    // the folder keeps the table folder's proportions (443 wide vs the close-up's 528, centred on x ≈ 1167.5);
-    // only while zooming into the daylight page does it map exactly onto that page
-    const SX = 443 / 528, BX = 1167.5 - SX * 1180;
-    const ZX = { a: 636 / (408 * 1), b: 1445 - (636 / 408) * 1187 };      // page x-range → daylight page
-    const ZY = { a: 819 / 517, b: 569.5 - (819 / 517) * 622.5 };
-    const ax = lerp(SX, ZX.a * 1, z), bx = lerp(BX, ZX.b, z);
-    const ay = lerp(1, ZY.a, z), by = lerp(0, ZY.b, z);
-    spreadGroup.style.transform = `matrix(${ax}, 0, 0, ${ay}, ${bx}, ${by})`;
-    spreadGroup.style.visibility = f[2] >= 1 ? "hidden" : "visible";
-
-    // the Harvard page peels from its bottom-right corner up and to the left (reference curl);
-    // once the whole sheet has turned over it fades away
-    const turn = seg(p, .60, .68), gone = seg(p, .675, .70);
-    const peeling = p >= .599 && gone < 1;
-    pageTurn.style.opacity = peeling ? (1 - gone).toFixed(3) : "0";
-    if (peeling) { peel(FULL * ease(turn)); bend(0); }
-    ptUnder.style.visibility = "hidden";
-
-    viewport.style.background = arrive < 1 ? "rgb(94,94,94)"
-      : f[8] > .5 ? "linear-gradient(to bottom, rgb(239,235,226) 0%, rgb(239,235,226) 30%, #fff 72%)"
-      : mix(NIGHT, DAY, f[2]);
-
-    // each text belongs to one or more scenes; outgoing text leaves before the next arrives
-    const shown = f.map((v, i) => v * (f.slice(i + 1).reduce((m, w) => m * (1 - w), 1)));
-    // during the page turn the quotes text belongs to the page still on top, the next title to the one below
-    if (peeling) { const k = seg(p, .60, .70); shown[3] = f[3] * (1 - k); shown[5] = k; }
-    texts.forEach(tx => {
-      const w = clamp(tx.in.reduce((s, i) => s + shown[i], 0));
-      const o = clamp(w * 2 - 1);
-      tx.el.style.opacity = o.toFixed(3);
-      tx.el.classList.toggle("live", o > .5);
-    });
-  }
-
-  let ticking = false;
-  addEventListener("scroll", () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(() => { render(); ticking = false; }); }
-  }, { passive: true });
-  addEventListener("resize", render);
-  render();
-})();
-</script>
-
-<script>
-/* ---------- 4 · Where does AFDC's data come from? ---------- */
-(() => {
-  const $ = id => document.getElementById(id);
-  const sec = $("afdc"), viewport = $("afViewport"), stage = $("afStage"), white = $("afWhite");
-  const title = $("afTitle"), car = $("afCar"), charger = $("afCharger"), tilt = $("afTilt"), top = $("afTop");
-  const pluses = [$("afPlus1"), $("afPlus2"), $("afPlus3")];
-  const slides = [...document.querySelectorAll("#afStage .af-slide")];
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const seg = (p, a, b) => clamp((p - a) / (b - a));
-  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-  const lerp = (a, b, t) => a + (b - a) * t;
-
-  // the desk's last frame — the records page and the left-hand question — copied in so the hand-off is seamless
-  const lastDoc = $("fs8").cloneNode(true), lastTitle = document.querySelector('.ptext[data-in="8"]').cloneNode(true);
-  [lastDoc, lastTitle].forEach(el => { el.removeAttribute("id"); el.style.opacity = "1"; el.style.visibility = "visible"; el.classList.remove("live"); });
-  lastDoc.setAttribute("alt", ""); lastTitle.setAttribute("aria-hidden", "true");
-  stage.insertBefore(lastDoc, stage.firstChild); stage.insertBefore(lastTitle, title);
-
-  // 16 chargers seen from above (Figma frame 10): [x, y, opacity]
-  const GX = [1115, 1222, 1329, 1436], GY = [599, 670.08, 741.17, 812.25];
-  const GOP = [[.55, .55, .35, .15], [1, .55, .35, .15], [1, .85, .55, .35], [1, 1, .85, .85]];
-  const grid = [];
-  GY.forEach((y, r) => GX.forEach((x, c) => {
-    const im = document.createElement("img"); im.className = "af-grid"; im.src = "assets/afdc/charger-top.svg"; im.alt = "";
-    im.style.left = x + "px"; im.style.top = y + "px";
-    $("afGrid").appendChild(im);
-    grid.push({ im, op: GOP[r][c], order: (3 - r) + c });          // fills in from the bottom-left corner
-  }));
-  const HOME = { x: 1222, y: 812.25 };                                // the one charger becomes this cell
-
-  // the 10×10 grid of Figma frame "AFDC uses 3 methods" (58×38 chargers): the 16 chargers glide into
-  // the middle of it, then the other 84 appear around them, spreading outward
-  const CX = c => 950 + c * 68.1186, CY = r => 396 + r * 45.2178, CW = 57.93;
-  const big = [];
-  for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) {
-    const im = document.createElement("img"); im.className = "af-cell"; im.src = "assets/afdc/charger-top.svg"; im.alt = "";
-    $("afBig").appendChild(im);
-    big.push({ im, r, c, from: null, d: 0 });
-  }
-  // the 4×4 block lands on rows 4–7, columns 3–6
-  grid.forEach((g, i) => {
-    const gr = Math.floor(i / 4), gc = i % 4;
-    const cell = big[(4 + gr) * 10 + (3 + gc)];
-    const isHome = GX[gc] === HOME.x && GY[gr] === HOME.y;
-    cell.from = { x: GX[gc], y: GY[gr], op: isHome ? 1 : g.op };
-  });
-  big.forEach(b => {
-    const dr = b.r < 4 ? 4 - b.r : b.r > 7 ? b.r - 7 : 0, dc = b.c < 3 ? 3 - b.c : b.c > 6 ? b.c - 6 : 0;
-    b.d = Math.max(dr, dc);                                          // rings outward from the block
-  });
-
-  // keyframes from the Figma frames (car box is 1015×333; its export adds 6.5px of shadow each side)
-  const at = (el, x, y) => { el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
-
-  function fit() {
-    const s = Math.min(innerWidth / 1920, viewport.clientHeight / 1080);
-    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
-  }
-
-  function render() {
-    const total = sec.offsetHeight - viewport.clientHeight;
-    const secTop = sec.getBoundingClientRect().top;
-    const raw = clamp(-secTop / total);
-    // first 1200vh: car → charger → grid; the rest: the data-collection and timeline frames
-    const A = 12 / 26;
-    const p = clamp(raw / A), q = clamp((raw - A) / (1 - A));
-    // the frames after the grid, in vh of scroll from the end of the charger grid (1400vh in all)
-    const qv = q * 1400;
-    const SL = [[140, 200], [280, 340], [420, 480], [560, 620], [680, 730], [790, 840], [900, 950],
-                [1030, 1085], [1130, 1185], [1220, 1280], [1320, 1380]].map(([a, b]) => [a / 1400, b / 1400]);
-    slides.forEach((im, i) => {
-      const o = seg(q, SL[i][0], SL[i][1]);
-      im.style.opacity = o.toFixed(3);
-      // once the next frame fully covers it, take it out of the paint
-      im.style.visibility = (i + 1 < SL.length && seg(q, SL[i + 1][0], SL[i + 1][1]) >= 1) || o <= 0 ? "hidden" : "visible";
-      // the chart-only timeline frames (t2–t4) sit centred on screen; just before "Reality 1" the chart
-      // slides back to the right, where that frame shows it next to its text
-      if (i >= 4 && i <= 7) {
-        // moves while "Reality 1" (i = 7) comes in; both frames ride together so the chart stays one chart
-        const k = i <= 5 ? 1 : 1 - ease(seg(qv, 1000, 1085));
-        im.style.transform = `translate(${(-354 * k).toFixed(1)}px, ${(-38 * k).toFixed(1)}px)`;
+  function go(to, instant) {
+    to = Math.max(0, Math.min(N - 1, to));
+    if (to === cur) return;
+    const fwd = to > cur, step = STEPS[fwd ? to : cur], st = stateAt(to);
+    if (tl) tl.progress(1).kill();
+    busy = !instant;
+    tl = gsap.timeline({ onComplete: () => { busy = false; if (queued) { const q = queued; queued = 0; go(cur + q); } } });
+    const jump = Math.abs(to - cur) > 1;
+    for (const k in st) {
+      const spec = (fwd && !jump && step.to && step.to[k]) || {};
+      const t = spec._t || {};
+      const p = strip(st[k]);
+      const d = instant ? 0 : jump ? 0.6 : fwd ? (t.d ?? step.dur ?? 1) : Math.min(0.9, (step.dur ?? 1) * 0.7);
+      const at = fwd && !jump && !instant ? (t.at ?? 0) : 0;
+      const ease = fwd && !jump ? (t.e ?? step.ease ?? "power2.inOut") : "power2.inOut";
+      if (spec._a && "autoAlpha" in p && !instant) {        // fade on its own clock while transforms run on theirs
+        const a = p.autoAlpha; delete p.autoAlpha;
+        tl.to(target(k), { autoAlpha: a, duration: spec._a.d, ease: "power1.inOut" }, spec._a.at);
       }
-    });
-    // this section overlaps the desk's last screen; show it only once it has landed exactly on top of it
-    viewport.style.visibility = secTop > 0.5 ? "hidden" : "visible";
-    viewport.style.background = seg(clamp((raw - 12 / 26) / (14 / 26)) * 1400, 1320, 1380) > .5
-      ? "linear-gradient(to bottom, #fff 0%, #fff 50%, rgb(16,22,32) 50%)" : "";
-
-    // 1 · the records fade, the page turns white, the question moves to the centre (frame 1)
-    const clear = ease(seg(p, .01, .08));
-    lastDoc.style.opacity = (1 - clear).toFixed(3);
-    white.style.opacity = clear.toFixed(3);
-    const mv = ease(seg(p, .01, .09));
-    const DX = 959.5 - 449.5, DY = 465 - 134;
-    const xo = seg(p, .03, .07);
-    lastTitle.style.transform = `translate(${(DX * mv).toFixed(1)}px, ${(DY * mv).toFixed(1)}px)`;
-    lastTitle.style.opacity = (1 - xo).toFixed(3);
-    const titleGone = seg(p, .30, .34);                                // the car has driven over it
-    title.style.transform = `translate(${(-DX * (1 - mv)).toFixed(1)}px, ${(-DY * (1 - mv)).toFixed(1)}px)`;
-    title.style.opacity = (xo * (1 - titleGone)).toFixed(3);
-
-    // 2 · the car drives in from the right (frames 2–3) …
-    const cIn = ease(seg(p, .11, .19)), cMid = ease(seg(p, .21, .30));
-    const cDip = ease(seg(p, .50, .55)) * (1 - ease(seg(p, .62, .65)));
-    const cOut = ease(seg(p, .64, .72));
-    let cx = lerp(1960, 1259, cIn);
-    cx = lerp(cx, 452, cMid);
-    cx = lerp(cx, -629 - 1100, cOut);
-    at(car, cx - 6.5, 411 + 15 * cDip);
-    car.style.visibility = p < .1 || p > .73 ? "hidden" : "visible";
-
-    // 3 · … the charger slides in from the left behind it and plugs in (frames 4–6)
-    const hIn = ease(seg(p, .34, .38)), hMid = ease(seg(p, .40, .50)), hSet = ease(seg(p, .50, .55));
-    let hx = lerp(-260, -141, hIn), hy = 387;
-    hx = lerp(hx, 1157, hMid); hy = lerp(hy, 386, hMid);
-    hx = lerp(hx, 1217, hSet); hy = lerp(hy, 411, hSet);
-    // 4 · the charger settles into the smaller, seen-from-above version (Figma frame 8: Frame 105,
-    //     its charger 126 wide at 1264,437), then its top view sits on it
-    const shrink = ease(seg(p, .73, .79));
-    const k = lerp(1, 126 / 203, shrink);
-    const X = lerp(hx, 1264, shrink), Y = lerp(hy, 437, shrink);
-    charger.style.transform = `translate(${X.toFixed(1)}px, ${Y.toFixed(1)}px) scale(${k.toFixed(4)})`;
-    const swap = seg(p, .755, .79);                       // the plain side view hands over to the tilted one
-    charger.style.opacity = (1 - swap).toFixed(3);
-    charger.style.visibility = p < .335 || swap >= 1 ? "hidden" : "visible";
-    tilt.style.opacity = (swap * (1 - seg(p, .82, .86))).toFixed(3);
-
-    // charging sparkle (frame 6)
-    const spark = seg(p, .54, .58) * (1 - seg(p, .62, .65));
-    pluses.forEach((el, i) => {
-      const k = clamp(spark * 1.6 - i * .3);
-      el.style.opacity = k.toFixed(3);
-      el.style.transform = `scale(${(.6 + .4 * k).toFixed(3)})`;
-    });
-
-    // 5 · the top view appears on the charger (frame 8), takes over (frame 9), then joins the grid (frame 10)
-    const tIn = seg(p, .77, .80), tB = ease(seg(p, .80, .86)), tC = ease(seg(p, .88, .94));
-    let tx = lerp(1283, 1250, tB), ty = lerp(374, 473, tB), tw = lerp(92, 152.08, tB);
-    tx = lerp(tx, HOME.x, tC); ty = lerp(ty, HOME.y, tC); tw = lerp(tw, 91, tC);
-    top.style.opacity = tIn.toFixed(3);
-    top.style.transform = `translate(${tx.toFixed(1)}px, ${(ty - 12 * (1 - tIn)).toFixed(1)}px) scale(${(tw / 153).toFixed(4)})`;
-    // 6 · the block of 16 glides into the big grid, then it fills up (until the coloured frame takes over)
-    const into = ease(seg(qv, 0, 60)), handed = q > 0;
-    top.style.visibility = handed ? "hidden" : "visible";
-    $("afGrid").style.visibility = handed ? "hidden" : "visible";
-    const bigOn = handed && seg(q, SL[0][0], SL[0][1]) < 1;
-    $("afBig").style.visibility = bigOn ? "visible" : "hidden";
-    if (bigOn) big.forEach(b => {
-      let x = CX(b.c), y = CY(b.r), w = CW, op;
-      if (b.from) {
-        x = lerp(b.from.x, x, into); y = lerp(b.from.y, y, into); w = lerp(91, CW, into); op = lerp(b.from.op, 1, into);
-      } else {
-        const k = ease(seg(qv, 50 + b.d * 14, 75 + b.d * 14));
-        op = k; const sc = .55 + .45 * k;
-        x += CW * (1 - sc) / 2; y += 37.61 * (1 - sc) / 2; w *= sc;
-      }
-      b.im.style.opacity = op.toFixed(3);
-      b.im.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(w / 153).toFixed(4)})`;
-    });
-    grid.forEach(g => {
-      const isHome = g.im.style.left === HOME.x + "px" && g.im.style.top === HOME.y + "px";
-      const k = isHome ? 0 : seg(p, .92 + g.order * .008, .95 + g.order * .008);
-      g.im.style.opacity = (g.op * k).toFixed(3);
-    });
+      tl.to(target(k), { ...p, duration: d, ease, overwrite: "auto" }, at);
+    }
+    if (fwd && !jump && !instant && step.fx) step.fx(tl);
+    cur = to;
+    gsap.to("#progress", { scaleX: cur / (N - 1), duration: 0.6, ease: "power2.out" });
+    ambient(cur);
+    if (history.replaceState) history.replaceState(null, "", "#" + cur);
   }
 
-  let ticking = false;
-  addEventListener("scroll", () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(() => { render(); ticking = false; }); }
-  }, { passive: true });
-  addEventListener("resize", () => { fit(); render(); });
-  fit(); render();
-})();
-</script>
+  /* ---------- input: one gesture = one step ---------- */
+  let lastWheel = 0, acc = 0, spent = false;
+  addEventListener("wheel", e => {
+    e.preventDefault();
+    const now = performance.now();
+    if (now - lastWheel > 180) { spent = false; acc = 0; }      // a pause means a new gesture
+    lastWheel = now;
+    if (spent) return;
+    acc += e.deltaY;
+    if (Math.abs(acc) > 24) { spent = true; const d = Math.sign(acc); acc = 0; if (busy) queued = d; else go(cur + d); }
+  }, { passive: false });
+  addEventListener("keydown", e => {
+    if (busy && !["Home", "End"].includes(e.key)) return;
+    if (["ArrowDown", "PageDown", " ", "ArrowRight"].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (["ArrowUp", "PageUp", "ArrowLeft"].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === "Home") go(0, true); else if (e.key === "End") go(N - 1, true);
+  });
+  let ty = null;
+  addEventListener("touchstart", e => { ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener("touchmove", e => { e.preventDefault(); }, { passive: false });
+  addEventListener("touchend", e => { if (ty == null || busy) return; const dy = ty - e.changedTouches[0].clientY; if (Math.abs(dy) > 40) go(cur + Math.sign(dy)); ty = null; });
 
-<!-- 5 · Reality 2 and AFDC's efforts (Figma FIFIFIIFIFIFINAL, groups 06 and 07): simple crossfades for now -->
-<style>
-  .endseq { position: relative; height: 1300vh; }
-  .endseq .viewport { background: #101620; transition: background-color .4s; }
-  .endseq .slide { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; opacity: 0; transform-origin: 50% 50%; }
-</style>
-<section class="endseq" id="endseq" aria-label="Reality 2 and AFDC's efforts">
-  <div class="viewport" id="endViewport">
-    <img class="slide" src="assets/end/g1.jpg" alt="The car drives into the garage" data-bg="#101620" />
-    <img class="slide" src="assets/end/g2.jpg" alt="Reality 2: The Misleading Count. On paper: 30 ports. Two sets of records in AFDC's dataset count the same chargers at this garage." data-bg="#101620" />
-    <img class="slide" src="assets/end/g3.jpg" alt="The car's headlights turn on over the 30 listed ports" data-bg="#101620" />
-    <img class="slide" src="assets/end/g4.jpg" alt="In reality: 15. The garage itself reports space to charge only 15 vehicles at once; half of the ports in the data are duplicates." data-bg="#101620" />
-    <img class="slide" src="assets/end/g5.jpg" alt="How many public charging stations are open to all drivers? Public or private?" data-bg="#101620" />
-    <img class="slide" src="assets/end/g6.jpg" alt="Is access restricted? AFDC also flags public stations reserved for certain users, such as hotel guests or store customers." data-bg="#101620" />
-    <img class="slide" src="assets/end/e1.jpg" alt="AFDC's efforts for improvement: in June 2025 AFDC updated its policy for how unavailable charging stations are displayed." data-bg="#ffffff" />
-    <img class="slide" src="assets/end/e2.jpg" alt="Since June 2025, AFDC hides stations unavailable for six months or more." data-bg="#ffffff" />
-    <img class="slide" src="assets/end/e3.jpg" alt="February 2026: improved opening date assignment based on API status." data-bg="#ffffff" />
-    <img class="slide" src="assets/end/e4.jpg" alt="Accurate data decides where the next charger gets built. AFDC's count is the yardstick for federal EV goals." data-bg="#fcc520" />
-    <img class="slide" src="assets/end/e5.jpg" alt="The car turns off the road the data describes, toward what drivers find." data-bg="#fcc520" />
-  </div>
-</section>
-<script>
-(() => {
-  const sec = document.getElementById("endseq"), vp = document.getElementById("endViewport");
-  const slides = [...sec.querySelectorAll(".slide")];
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  function fit() {
-    const s = Math.min(innerWidth / 1920, vp.clientHeight / 1080);
-    slides.forEach(im => { im.style.transform = `translate(-50%, -50%) scale(${s})`; });
-  }
-  function render() {
-    const p = clamp(-sec.getBoundingClientRect().top / (sec.offsetHeight - vp.clientHeight));
-    const n = slides.length, step = 1 / n;
-    let top = 0;
-    slides.forEach((im, i) => {
-      const o = i === 0 ? 1 : clamp((p - i * step + step * .25) / (step * .25));
-      im.style.opacity = o.toFixed(3);
-      if (o > .5) top = i;
-    });
-    vp.style.backgroundColor = slides[top].dataset.bg;
-  }
-  let ticking = false;
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { render(); ticking = false; }); } }, { passive: true });
-  addEventListener("resize", () => { fit(); render(); });
-  fit(); render();
-})();
+  /* ---------- podcast audio ---------- */
+  const epAt = () => cur - 8;                 // steps 9, 10, 11 are episodes 1, 2, 3
+  function stopAudio() { if (!audio.paused) audio.pause(); }
+  $("playBtn").addEventListener("click", () => {
+    const ep = epAt(); if (ep < 1 || ep > 3) return;
+    $("playBtn").classList.add("heard");
+    gsap.to("#listen", { autoAlpha: 0, duration: 0.4 });
+    const src = `assets/audio/podcast-${ep}.mp3`;
+    if (!audio.src.endsWith(src)) { audio.src = src; audio.currentTime = 0; }
+    audio.paused ? audio.play().catch(() => {}) : audio.pause();
+  });
+  $("nextBtn").addEventListener("click", () => { if (!busy) { const playing = !audio.paused; go(cur + 1); if (playing && epAt() <= 3) { audio.src = `assets/audio/podcast-${epAt()}.mp3`; audio.play().catch(() => {}); } } });
+  $("prevBtn").addEventListener("click", () => { if (!busy && epAt() > 1) { const playing = !audio.paused; go(cur - 1); if (playing) { audio.src = `assets/audio/podcast-${epAt()}.mp3`; audio.play().catch(() => {}); } } });
+
+  /* ---------- deep link for review: #12 opens step 12 ---------- */
+  const h = parseInt(location.hash.slice(1), 10);
+  if (h > 0) go(h, true);
+  window.__story = { go, get cur() { return cur; }, N, STEPS };
+}
 </script>
 </body>
 </html>
