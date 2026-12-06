@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
 <title>Why is the EV data provided by the U.S. government inaccurate?</title>
 <link rel="preload" href="assets/fonts/public-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="assets/fonts/public-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -12,30 +13,36 @@
   @font-face { font-family: "Public Sans"; font-weight: 600; font-style: normal; font-display: block; src: url(assets/fonts/public-sans-latin-600-normal.woff2) format("woff2"); }
   @font-face { font-family: "Public Sans"; font-weight: 700; font-style: normal; font-display: block; src: url(assets/fonts/public-sans-latin-700-normal.woff2) format("woff2"); }
   @font-face { font-family: "Public Sans"; font-weight: 500; font-style: italic; font-display: block; src: url(assets/fonts/public-sans-latin-500-italic.woff2) format("woff2"); }
-  /* One fixed 1920×1080 stage, scaled to fit the window. Each scroll gesture moves one step;
-     every step is a target state, and GSAP tweens from wherever things are to that state. */
+
+  /* The story is drawn on a 1920×1080 stage that is scaled to fit the window and centred.
+     Backgrounds bleed far past the stage so any window shape is filled edge to edge.
+     Scrolling scrubs one long GSAP timeline; nothing snaps. */
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
-  body { font-family: "Public Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+  body { margin: 0; font-family: "Public Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
   #bg { position: fixed; inset: 0; background: #101620; }
-  #stage { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
+  #stage { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  #spacer { position: relative; width: 1px; }
   .l { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
-  img.l { display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+  img.l, .l img { display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
   .t { position: absolute; margin: 0; font-family: "Public Sans", system-ui, sans-serif; will-change: transform, opacity, filter; }
-  .full { width: 1920px; height: 1080px; }
+  .bleed { left: -3000px; top: -2000px; width: 7920px; height: 5080px; }
 
   /* hook */
-  #road { left: 1170px; width: 280px; height: 1080px; overflow: hidden;
-          background: linear-gradient(#2d3035 0%, #2c2f35 62%, #1a2029 88%, #151b24 100%); }
-  #roadDash { position: absolute; left: 135px; top: -120px; width: 10px; height: 1320px;
+  #road { left: 1170px; top: -2000px; width: 280px; height: 5080px; overflow: hidden;
+          background: linear-gradient(#2d3035 0, #2c2f35 2670px, #1a2029 2950px, #151b24 3080px, #151b24 100%); }
+  #roadDash { position: absolute; left: 135px; top: -120px; width: 10px; height: 5400px;
               background: repeating-linear-gradient(to bottom, #7d7d7b 0 64px, transparent 64px 120px); }
   #roadDash.run { animation: dash 0.42s linear infinite; }
   @keyframes dash { to { transform: translateY(-120px); } }
-  #roadFade { top: 640px; height: 440px; width: 1920px; background: linear-gradient(rgba(16,22,32,0), #101620 92%); }
+  #roadFade { left: -3000px; top: 640px; width: 7920px; height: 2500px; background: linear-gradient(rgba(16,22,32,0) 0, #101620 405px, #101620 100%); }
+  #flood { left: -1000px; top: 254px; width: 3920px; height: 848px; }
+  #glow { left: 1232px; top: 452px; width: 156px; height: 64px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,214,90,.95), rgba(255,214,90,0)); }
   #yellow { background: #fec81c; }
-  #tTitle { left: 92px; top: 384px; width: 940px; color: #d8dff5; font-size: 38px; font-weight: 400; line-height: 1.87; }
-  #tTitle b { display: block; font-weight: 400; font-size: 78px; line-height: 1.2; color: #76bbff; margin-bottom: 6px; }
-  #tTitle span { display: block; line-height: 1.25; }
+  #tTitle { left: 92px; top: 384px; width: 940px; color: #d8dff5; font-size: 38px; font-weight: 400; line-height: 1.25; }
+  #tTitle b { display: block; font-weight: 400; font-size: 78px; line-height: 1.2; color: #76bbff; margin-bottom: 26px; }
+  #tTitle span { display: block; }
   #tDate { left: 99px; top: 939px; font-size: 20px; font-weight: 500; font-style: italic; color: #8c99b5; line-height: 1.3; white-space: pre; }
   #tS1 { left: 99px; top: 376px; width: 940px; font-size: 40px; font-weight: 700; line-height: 1.3; color: #fff; }
   #tS2 { left: 99px; top: 570px; width: 637px; font-size: 24px; font-weight: 500; line-height: 1.3; color: #fff; }
@@ -46,7 +53,7 @@
   #tDesk { left: 324px; top: 493px; width: 1272px; font-size: 78px; font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; color: #f6f1e4; text-align: center; text-shadow: 0 2px 24px rgba(0,0,0,.25); }
   .spot { width: 1386px; height: 1542px; border-radius: 50%;
           background: radial-gradient(closest-side, #d9d9d9 0%, #d9d9d9 84%, rgba(217,217,217,.55) 92%, rgba(217,217,217,0) 100%); }
-  #spot { left: 708px; top: -67px; transform: rotate(-31deg); }
+  #spot { left: 708px; top: -67px; }
   .ep { color: #a8a398; font-size: 24px; line-height: 1.3; font-weight: 500; width: 637px; left: 99px; }
   .ep b { font-weight: 700; }
   .epH { left: 100px; color: #ebe6da; font-size: 84px; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
@@ -58,32 +65,29 @@
   #e2b { top: 371px; }
   #e3a { top: 142px; font-weight: 600; }
   #e3b { top: 295px; font-weight: 400; line-height: 36px; }
-  #playBtn { position: absolute; left: 1195px; top: 826px; width: 80px; height: 80px; border-radius: 50%; border: 0; background: transparent; cursor: pointer; padding: 0; }
-  #playBtn::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid rgba(240,99,66,.55); animation: ping 1.8s ease-out infinite; }
-  #playBtn.heard::after { display: none; }
-  @keyframes ping { 0% { transform: scale(.85); opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
-  #nextBtn { position: absolute; left: 1309px; top: 834px; width: 64px; height: 64px; border-radius: 50%; border: 0; background: transparent; cursor: pointer; }
-  #prevBtn { position: absolute; left: 1101px; top: 834px; width: 64px; height: 64px; border-radius: 50%; border: 0; background: transparent; cursor: pointer; }
-  #listen { left: 1060px; top: 1000px; width: 360px; text-align: center; font-size: 18px; font-weight: 500; color: #a8a398; }
+  .pod { position: absolute; border-radius: 50%; border: 0; background: transparent; cursor: pointer; padding: 0; }
+  #playBtn { left: 1195px; top: 826px; width: 80px; height: 80px; }
+  #nextBtn { left: 1309px; top: 834px; width: 64px; height: 64px; }
+  #prevBtn { left: 1101px; top: 834px; width: 64px; height: 64px; }
+  .pod:focus-visible { outline: 3px solid #76bbff; outline-offset: 3px; }
 
   /* folder */
   #folderCam { width: 1920px; height: 1080px; transform-origin: 0 0; }
-  #spot2 { left: 648px; top: -67px; transform: rotate(-31deg); }
-  #fScene { will-change: auto; left: 0; top: 0; width: 1920px; height: 1080px; perspective: 2400px; perspective-origin: 1028px 560px; }
-  #cover { will-change: transform; left: 829px; top: 109px; width: 855px; height: 971px; transform-style: preserve-3d; transform-origin: 199px 50%; }
-  #cover img { position: absolute; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-  #coverFront { left: 0; top: 0; }
-  #coverBack { left: 221px; top: 193px; width: 435px; height: 636px; transform: rotateY(180deg); }
+  #spot2 { left: 648px; top: -67px; }
+  #fScene { will-change: auto; width: 1920px; height: 1080px; perspective: 2600px; perspective-origin: 1000px 600px; }
+  #cover { will-change: transform; left: 1000px; top: 302px; width: 560px; height: 650px; transform-style: preserve-3d; transform-origin: 0 50%; }
+  #cover > * { position: absolute; left: 0; top: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  #coverBack { width: 435px; height: 636px; transform: rotateY(180deg); }
 
   /* policy */
-  #docWrap { will-change: transform; left: 1126px; top: 160px; width: 649px; height: 833px; transform-origin: 0 50%; transform-style: preserve-3d; }
+  #flipScene { will-change: auto; width: 1920px; height: 1080px; }
+  #docWrap { left: 1126px; top: 160px; width: 649px; height: 833px; }
   #docWrap img { position: absolute; left: 0; top: 0; }
   .hlW { position: absolute; left: 44px; width: 559px; background: rgba(255,255,255,.9); }
   #hlW1 { top: 136px; height: 154px; } #hlW2 { top: 455px; height: 308px; }
   .hlB { position: absolute; height: 17px; background: rgba(50,152,250,.3); transform-origin: 0 50%; }
   #hlB1 { left: 52px; top: 401px; width: 492px; } #hlB2 { left: 143px; top: 421px; width: 343px; }
-  #docShade { position: absolute; inset: 0 11px 13px 0; background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.28)); opacity: 0; }
-  #flipScene { will-change: auto; left: 0; top: 0; width: 1920px; height: 1080px; perspective: 2200px; perspective-origin: 1126px 540px; }
+  #peel { left: 1126px; top: 160px; width: 10px; height: 10px; overflow: visible; pointer-events: none; }
   .pH { left: 100px; color: #101620; font-size: 84px; font-weight: 700; line-height: 1; letter-spacing: -0.01em; }
   .pB { left: 100px; width: 602px; color: #141416; font-size: 24px; line-height: 36px; font-weight: 400; }
   .pB b { font-weight: 700; }
@@ -91,22 +95,21 @@
   #p2 { left: 99px; top: 376px; width: 940px; color: #141416; font-size: 40px; font-weight: 700; line-height: 1.3; }
   #p3a { top: 296px; } #p3b { top: 460px; }
 
-  #progress { position: fixed; left: 0; bottom: 0; height: 3px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: rgba(118,187,255,.7); z-index: 5; pointer-events: none; }
-  @media (prefers-reduced-motion: reduce) { #roadDash.run { animation: none; } #playBtn::after { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #roadDash.run { animation: none; } }
 </style>
 </head>
 <body>
 <div id="bg"></div>
-<div id="stage" aria-live="polite">
+<div id="stage">
 
   <!-- 1 · Hook -->
   <div id="road" class="l"><div id="roadDash"></div></div>
-  <img id="beam" class="l" src="assets/v3/beam.webp" width="1272" height="751" alt="" style="left:670px;top:351px" />
-  <img id="flood" class="l" src="assets/v3/flood.webp" width="1920" height="848" alt="" style="top:254px" />
+  <img id="beam" class="l" src="assets/v3/beam.webp" width="1272" height="751" alt="" style="left:646px;top:351px" />
+  <img id="flood" class="l" src="assets/v3/flood.webp" width="1920" height="848" alt="" />
   <div id="roadFade" class="l"></div>
-  <div id="glow" class="l" style="left:1232px;top:452px;width:156px;height:64px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,90,.95),rgba(255,214,90,0))"></div>
+  <div id="glow" class="l"></div>
   <img id="car" class="l" src="assets/v3/car-top.webp" width="201" height="427" alt="An electric car seen from above, driving down a dark road" style="left:1210px;top:60px" />
-  <div id="yellow" class="l full"></div>
+  <div id="yellow" class="l bleed"></div>
   <h1 id="tTitle" class="t"><b>Electric Vehicle Charging Infrastructure in the U.S.</b><span>Reported Charger Availability vs.</span><span>Real-World Charging Experience</span></h1>
   <p id="tDate" class="t">Dec. 8th, 2026  |  by Ella Kim, Minjee Jeong, and Jiyeong Yun</p>
   <p id="tS1" class="t">In areas that are highly concentrated with electric vehicles, a common question often arises: “Why can’t I charge my electric car here?”</p>
@@ -131,12 +134,11 @@
   <p id="e2b" class="t ep">Some chargers listed as “public” sit behind access restrictions, such as hotel or customer-only lots.<br /><br />They still count toward the total, even when most drivers can’t use them.</p>
   <h2 id="e3a" class="t epH">Missing from the App</h2>
   <p id="e3b" class="t ep">EV charging apps and maps don’t always show up-to-date information.<br /><br />Chargers may be broken, moved, or newly installed before the listings are updated.</p>
-  <div id="podCtl" class="l full" style="pointer-events:none">
-    <button id="prevBtn" type="button" aria-label="Previous episode" style="pointer-events:auto"></button>
-    <button id="playBtn" type="button" aria-label="Play episode" style="pointer-events:auto"></button>
-    <button id="nextBtn" type="button" aria-label="Next episode" style="pointer-events:auto"></button>
+  <div id="podCtl" class="l" style="width:1920px;height:1080px;pointer-events:none">
+    <button id="prevBtn" class="pod" type="button" aria-label="Previous episode" style="pointer-events:auto"></button>
+    <button id="playBtn" class="pod" type="button" aria-label="Play or pause this episode" style="pointer-events:auto"></button>
+    <button id="nextBtn" class="pod" type="button" aria-label="Next episode" style="pointer-events:auto"></button>
   </div>
-  <p id="listen" class="t">Click play to listen</p>
 
   <!-- 3 · Folder -->
   <div id="folderCam" class="l">
@@ -145,7 +147,19 @@
     <img id="docSmall" class="l" src="assets/v3/doc-small.webp" width="407" height="523" alt="" style="left:1067px;top:386px" />
     <div id="fScene" class="l">
       <div id="cover" class="l">
-        <img id="coverFront" src="assets/v3/folder-closed.webp" width="855" height="971" alt="A closed yellow case folder" />
+        <svg id="coverFront" width="560" height="650" viewBox="0 0 560 650" role="img" aria-label="A closed yellow case folder">
+          <defs>
+            <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fdebaa" /><stop offset=".28" stop-color="#fbe49a" />
+              <stop offset=".58" stop-color="#f4d45f" /><stop offset="1" stop-color="#dcc67d" />
+            </linearGradient>
+            <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2.2" fill="#7d7d7d" /></pattern>
+            <path id="cshape" d="M0 14 Q0 0 14 0 H516 Q546 0 546 30 V140 Q546 170 516 170 H506 V606 Q506 636 476 636 H30 Q0 636 0 606 Z" />
+          </defs>
+          <use href="#cshape" transform="translate(11 12)" fill="url(#dots)" />
+          <use href="#cshape" fill="url(#cg)" />
+          <path d="M0 14 Q0 0 14 0 H40 V636 H30 Q0 636 0 606 Z" fill="rgba(255,255,255,.18)" />
+        </svg>
         <img id="coverBack" src="assets/v3/folder-flap.webp" width="435" height="636" alt="" />
       </div>
     </div>
@@ -153,14 +167,26 @@
 
   <!-- 4 · Policy pages -->
   <img id="docEO" class="l" src="assets/v3/doc-eo.webp" width="645" height="834" alt="Executive Order on Strengthening American Leadership in Clean Cars and Trucks" style="left:1120px;top:130px" />
-  <img id="docDOE" class="l" src="assets/v3/doc-doe.webp" width="645" height="834" alt="DOE Agency Priority Goal action plan: 160,000 public charging ports by the end of 2023" style="left:1143px;top:160px" />
+  <img id="docDOE" class="l" src="assets/v3/doc-doe.webp" width="645" height="834" alt="DOE Agency Priority Goal action plan: 160,000 public charging ports by the end of 2023" style="left:1120px;top:130px" />
   <div id="flipScene" class="l">
     <div id="docWrap" class="l">
       <img src="assets/v3/doc-harvard.webp" width="649" height="833" alt="Harvard Business School study on EV charging" />
       <div id="hlW1" class="hlW"></div><div id="hlW2" class="hlW"></div>
       <div id="hlB1" class="hlB"></div><div id="hlB2" class="hlB"></div>
-      <div id="docShade"></div>
     </div>
+    <svg id="peel" class="l" aria-hidden="true">
+      <defs>
+        <linearGradient id="flapG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fdfcf8" /><stop offset=".55" stop-color="#efece5" /><stop offset="1" stop-color="#d9d4c9" />
+        </linearGradient>
+        <linearGradient id="foldS" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#000" stop-opacity=".2" /><stop offset="1" stop-color="#000" stop-opacity="0" />
+        </linearGradient>
+        <filter id="flapShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="-6" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".22" /></filter>
+      </defs>
+      <polygon id="foldShade" fill="url(#foldS)" points="" />
+      <polygon id="flap" fill="url(#flapG)" filter="url(#flapShadow)" points="" />
+    </svg>
   </div>
   <h2 id="p1a" class="t pH">Charging Deserts</h2>
   <p id="p1b" class="t pB">The Harvard Business School Study also analyzed over 1 million driver reviews and found chargers work about 78% of the time. They have also discovered that there are counties in Washington and Virginia that were deemed ‘charging deserts’.</p>
@@ -168,230 +194,241 @@
   <p id="p3a" class="t pB">A little history: in 2021, <b>President Biden</b> ordered that 50% of new passenger cars and light trucks sold in 2030 be zero-emission, plug-in hybrids included.</p>
   <p id="p3b" class="t pB">And in 2023, <b>the Department of Energy (DOE)</b> set itself an official target of 160,000 public charging ports by the end of that year. To check whether it hit the target, DOE counted the ports listed in an institution called the Alternative Fuels Data Center (aka AFDC), which is also maintained by DOE. In other words, the numbers that the AFDC counted were the government’s measure of its own progress.</p>
 </div>
-<div id="progress"></div>
+<div id="spacer"></div>
 
 <script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
 <script>
 {
+  gsap.registerPlugin(ScrollTrigger);
   const $ = id => document.getElementById(id);
   const stage = $("stage"), bg = $("bg");
 
-  /* ---------- fit the 1920×1080 stage to the window ---------- */
+  /* ---------- fit the stage: contain, centred; backgrounds bleed past it ---------- */
   function fit() {
     const s = Math.min(innerWidth / 1920, innerHeight / 1080);
-    const ox = (innerWidth - 1920 * s) / 2, oy = (innerHeight - 1080 * s) / 2;
-    stage.style.transform = `translate(${ox}px, ${oy}px) scale(${s})`;
+    stage.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
   }
   addEventListener("resize", fit); fit();
 
-  /* ---------- state helpers ---------- */
-  const HID = { autoAlpha: 0, y: 22, filter: "blur(8px)" };          // text before it appears
-  const SHOW = { autoAlpha: 1, y: 0, x: 0, filter: "blur(0px)" };
-  const OUT = { autoAlpha: 0, y: -14, filter: "blur(6px)" };          // text after it leaves
-  const ON = { autoAlpha: 1 }, OFF = { autoAlpha: 0 }, GONE = { autoAlpha: 0, _t: { d: 0.01 } };
-  const txt = (at = 0.35, d = 1.0) => ({ _t: { at, d, e: "power3.out" } });
-  const show = (at, d) => ({ ...SHOW, ...txt(at, d) });
-  const out = (at = 0, d = 0.55) => ({ ...OUT, _t: { at, d, e: "power2.in" } });
+  /* ---------- states ---------- */
+  const HID = { autoAlpha: 0, y: 22, filter: "blur(8px)" };
+  const SHOW = { autoAlpha: 1, y: 0, filter: "blur(0px)" };
+  const OUT = { autoAlpha: 0, y: -14, filter: "blur(6px)" };
+  const ON = { autoAlpha: 1 }, OFF = { autoAlpha: 0 };
+  const T = (at, d, e) => ({ _t: { at, d, e } });
+  const show = (at = 0.3, d = 1.0) => ({ ...SHOW, ...T(at, d, "power3.out") });
+  const out = (at = 0, d = 0.6) => ({ ...OUT, ...T(at, d, "power2.in") });
+  const cut = { autoAlpha: 0, ...T(0, 0.01, "none") };
 
-  // Every layer's starting values. Steps below only list what changes.
+  // starting values for every layer; each step lists only what changes
   const BASE = {
     bg: { backgroundColor: "#101620" },
-    road: { autoAlpha: 1 }, roadFade: { autoAlpha: 1 },
-    car: { autoAlpha: 0, y: -500 },
-    glow: { autoAlpha: 0 },
-    beam: { autoAlpha: 0, scaleX: 0.68, scaleY: 0.67, transformOrigin: "663px 22px" },
-    flood: { autoAlpha: 0, y: 60 },
-    yellow: { autoAlpha: 0 },
-    tTitle: SHOW, tDate: SHOW,
-    tS1: HID, tS2: HID,
+    road: ON, roadFade: ON,
+    car: { y: -1900 },
+    glow: OFF,
+    beam: { autoAlpha: 0, scaleX: 0.18, scaleY: 0.2, transformOrigin: "664px 19px" },
+    flood: { autoAlpha: 0, y: 70 },
+    yellow: OFF,
+    tTitle: SHOW, tDate: SHOW, tS1: HID, tS2: HID,
     tQ: { ...HID, x: 350, y: 262 + 22, scale: 0.8205, transformOrigin: "50% 50%" },
     desk: { autoAlpha: 0, scale: 1.06, x: -57.6, y: -32.4 },
     deskDim: ON, deskLit: OFF, tDesk: HID,
     spot: { autoAlpha: 0, scale: 0.85, rotation: -31 },
-    ipod1: { autoAlpha: 0, x: -492.5, y: 234, scale: 0.5, transformOrigin: "405px 478px" },
-    ipod2: { autoAlpha: 0, x: 0, y: 0 }, ipod3: { autoAlpha: 0, x: 0, y: 0 },
+    ipod1: { autoAlpha: 0, x: -304.5, y: 457.3, scale: 1 / 1.9, transformOrigin: "0px 0px" },
+    ipod2: OFF, ipod3: { autoAlpha: 0, x: 0 },
     e1a: HID, e1b: HID, e1c: HID, e1d: HID, e2a: HID, e2b: HID, e3a: HID, e3b: HID,
-    podCtl: OFF, listen: OFF,
+    podCtl: OFF,
     folderCam: { autoAlpha: 0, x: 0, y: 0, scale: 1 },
     spot2: { autoAlpha: 1, rotation: -31 },
-    fScene: { x: 240, autoAlpha: 0 },
-    fBack: { autoAlpha: 0, scaleX: 0.82, scaleY: 0.96, transformOrigin: "0% 50%" },
-    docSmall: { autoAlpha: 0, scale: 0.92, transformOrigin: "50% 50%" },
-    cover: { rotationY: 0, x: 0, y: 0 },
-    docWrap: { autoAlpha: 0, x: -485, y: -30, rotationY: 0, scale: 1 },
-    hlW1: OFF, hlW2: OFF, hlB1: { scaleX: 0 }, hlB2: { scaleX: 0 }, docShade: OFF,
+    fBack: { x: 420, autoAlpha: 0 }, docSmall: { x: 420, autoAlpha: 0 }, cover: { rotationY: 0, x: 420, autoAlpha: 0 },
+    docWrap: { autoAlpha: 0, x: -485, y: -30 },
+    hlW1: OFF, hlW2: OFF, hlB1: { scaleX: 0 }, hlB2: { scaleX: 0 },
+    peelP: { p: 0 },
     docEO: OFF, docDOE: OFF,
     p1a: HID, p1b: HID, p2: HID, p3a: HID, p3b: HID,
   };
 
-  /* ---------- the steps ---------- */
+  /* hold = how long (timeline seconds) the finished state stays put while you keep scrolling.
+     A property is animated either in `to` or in `fx`, never both, so scrubbing back and forth stays exact. */
   const STEPS = [
-    { name: "title" },
-    { name: "car rolls in", dur: 1.4, to: {
-        tTitle: out(0, 0.6), tDate: out(0, 0.5),
-        car: { autoAlpha: 1, y: 0, _t: { at: 0.15, d: 1.9, e: "power2.out" } },
-        tS1: show(0.75) } },
-    { name: "the question spreads", to: { tS2: show(0.05) } },
-    { name: "headlights on", dur: 0.9, to: {
-        beam: { autoAlpha: 1, _t: { d: 0.9, e: "power1.out" } }, glow: { autoAlpha: 1, _t: { d: 0.5 } },
-        tS1: { autoAlpha: 0.65, _t: { d: 0.8 } }, tS2: { autoAlpha: 0.65, _t: { d: 0.8 } } } },
-    { name: "beam widens, question appears", dur: 1.3, to: {
-        tS1: out(0, 0.6), tS2: out(0.05, 0.6),
-        beam: { scaleX: 1, scaleY: 1, _t: { at: 0.1, d: 1.3, e: "power2.inOut" } },
-        tQ: { autoAlpha: 1, y: 262, filter: "blur(0px)", _t: { at: 0.55, d: 1.0, e: "power3.out" } } } },
-    { name: "light floods the page", dur: 1.3, to: {
-        flood: { autoAlpha: 0.82, y: 0, _t: { d: 1.4, e: "power2.out" } },
-        beam: { scaleX: 1.45, scaleY: 1.25, autoAlpha: 0, _t: { d: 1.4, e: "power2.out" } } } },
-    { name: "the research question", dur: 1.5, to: {
-        bg: { backgroundColor: "#fec81c", _t: { at: 0.25, d: 1.2 } },
-        yellow: { autoAlpha: 1, _t: { at: 0.1, d: 1.3, e: "power1.inOut" } },
-        tQ: { x: 0, y: 0, scale: 1, _t: { at: 0.15, d: 1.4, e: "power3.inOut" } } } },
-    { name: "the desk", dur: 1.4, to: {
-        bg: { backgroundColor: "#5e5e5e", _t: { at: 0.9, d: 0.9 } },
-        yellow: { autoAlpha: 0, _t: { at: 0.2, d: 0.6, e: "power1.in" } },
-        tQ: { ...OUT, _t: { d: 0.5, e: "power2.in" } },
-        road: GONE, roadFade: GONE, car: GONE, beam: GONE, flood: GONE, glow: GONE,
-        desk: { autoAlpha: 1, scale: 1, x: 0, y: 0, _t: { at: 0.75, d: 1.5, e: "power2.out" }, _a: { at: 0.75, d: 0.9 } },
-        tDesk: show(1.35, 1.1) },
-      fx(tl) { tl.to(bg, { backgroundColor: "#101620", duration: 0.55, ease: "power1.inOut" }, 0.1); } },
-    { name: "the lamp flickers on", dur: 1.2, to: { tDesk: out(0, 0.5), deskLit: { autoAlpha: 1, _t: { d: 1.1 } } },
-      fx(tl) { tl.fromTo("#deskLit", { autoAlpha: 0 }, { keyframes: [ { autoAlpha: 0.75, duration: 0.07 }, { autoAlpha: 0.08, duration: 0.09 }, { autoAlpha: 0.9, duration: 0.06 }, { autoAlpha: 0.3, duration: 0.12 }, { autoAlpha: 1, duration: 0.35 } ], ease: "none" }, 0.25); } },
-    { name: "zoom into the podcast", dur: 1.5, to: {
-        bg: { backgroundColor: "#101620", _t: { at: 0.35, d: 1.0 } },
-        desk: { scale: 2.0, x: -257, y: -1066, autoAlpha: 0, _t: { d: 1.5, e: "power3.inOut" }, _a: { at: 0.45, d: 0.8 } },
-        spot: { autoAlpha: 1, scale: 1, _t: { at: 0.5, d: 1.1, e: "power2.out" } },
-        ipod1: { autoAlpha: 1, x: 0, y: 0, scale: 1, _t: { d: 1.5, e: "power3.inOut" }, _a: { at: 0.25, d: 0.6 } },
-        e1a: show(1.0), e1b: show(1.25), e1c: show(1.4, 1.1), e1d: show(1.55), podCtl: ON, listen: { autoAlpha: 1, _t: { at: 1.8, d: 0.8 } } } },
-    { name: "episode 2", dur: 0.9, to: {
-        e1a: out(), e1b: out(0.04), e1c: out(0.08), e1d: out(0.12),
-        ipod1: { autoAlpha: 0, _t: { at: 0.15, d: 0.6 } }, ipod2: { autoAlpha: 1, _t: { at: 0.15, d: 0.6 } },
-        e2a: show(0.55), e2b: show(0.75), listen: { autoAlpha: 0, _t: { d: 0.4 } } } },
-    { name: "episode 3", dur: 0.9, to: {
+    { name: "title", hold: 0.5 },
+    { name: "the car drives down", hold: 1.0, to: {
+        tTitle: out(0, 0.7), tDate: out(0, 0.6),
+        car: { y: 0, ...T(0.1, 2.4, "power2.out") },
+        tS1: show(1.7) } },
+    { name: "the question spreads", hold: 1.0, to: { tS2: show(0.1) } },
+    // one continuous expansion: headlights on → widen → flood → yellow
+    { name: "headlights", hold: 1.4, to: {
+        glow: { autoAlpha: 1, ...T(0, 0.5, "power1.out") },
+        beam: { scaleX: 1.75, scaleY: 1.5, ...T(0, 4.6, "none") },
+        flood: { autoAlpha: 1, y: 0, ...T(2.2, 1.9, "none") },
+        yellow: { autoAlpha: 1, ...T(3.5, 1.2, "power1.inOut") },
+        bg: { backgroundColor: "#fec81c", ...T(3.7, 1.0) } },
+      fx(tl, t0) {
+        tl.to("#beam", { autoAlpha: 1, duration: 0.6, ease: "power1.out" }, t0);
+        tl.to("#beam", { autoAlpha: 0, duration: 1.6, ease: "none" }, t0 + 3.0);
+        tl.to(["#tS1", "#tS2"], { autoAlpha: 0.65, duration: 0.6, ease: "none" }, t0 + 0.2);
+        tl.to(["#tS1", "#tS2"], { ...OUT, duration: 0.7, ease: "power2.in", stagger: 0.05 }, t0 + 1.2);
+        tl.to("#tQ", { autoAlpha: 1, y: 262, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, t0 + 1.9);
+        tl.to("#tQ", { x: 0, y: 0, scale: 1, duration: 1.3, ease: "power2.inOut" }, t0 + 3.5);
+      } },
+    { name: "the desk", hold: 1.0, to: {
+        yellow: { autoAlpha: 0, ...T(0.35, 0.4, "power1.in") },
+        tQ: { ...OUT, ...T(0, 0.55, "power2.in") },
+        road: cut, roadFade: cut, car: cut, glow: cut, flood: cut,
+        desk: { scale: 1, x: 0, y: 0, ...T(0.8, 1.6, "power2.out") },
+        tDesk: show(1.4, 1.1) },
+      fx(tl, t0) {
+        tl.to(bg, { backgroundColor: "#101620", duration: 0.5, ease: "none" }, t0 + 0.2);
+        tl.to(bg, { backgroundColor: "#5e5e5e", duration: 0.8, ease: "none" }, t0 + 1.0);
+        tl.to("#desk", { autoAlpha: 1, duration: 0.9, ease: "power1.inOut" }, t0 + 0.8);
+      } },
+    { name: "the lamp flickers on", hold: 0.8, to: { tDesk: out(0, 0.6) },
+      fx(tl, t0) { tl.fromTo("#deskLit", { autoAlpha: 0 }, { keyframes: [ { autoAlpha: 0.75, duration: 0.07 }, { autoAlpha: 0.08, duration: 0.09 }, { autoAlpha: 0.9, duration: 0.06 }, { autoAlpha: 0.3, duration: 0.12 }, { autoAlpha: 1, duration: 0.5 } ], ease: "none" }, t0 + 0.2); } },
+    { name: "zoom into the podcast", hold: 1.4, to: {
+        bg: { backgroundColor: "#101620", ...T(0.9, 0.9) },
+        desk: { scale: 1.9, x: -174.8, y: -976.9, ...T(0, 1.8, "power2.inOut") },
+        ipod1: { x: 0, y: 0, scale: 1, ...T(0, 1.8, "power2.inOut") },
+        spot: { autoAlpha: 1, scale: 1, ...T(1.0, 1.0, "power2.out") },
+        e1a: show(1.5), e1b: show(1.7), e1c: show(1.85, 1.1), e1d: show(2.0), podCtl: { autoAlpha: 1, ...T(1.8, 0.3) } },
+      fx(tl, t0) {   // the two images line up exactly; swap them once the camera is mostly in
+        tl.to("#ipod1", { autoAlpha: 1, duration: 0.35, ease: "none" }, t0 + 1.1);
+        tl.to("#desk", { autoAlpha: 0, duration: 0.6, ease: "none" }, t0 + 1.35);
+      } },
+    { name: "episode 2", hold: 1.2, to: {
+        e1a: out(), e1b: out(0.05), e1c: out(0.1), e1d: out(0.15),
+        ipod1: { autoAlpha: 0, ...T(0.3, 0.5, "none") }, ipod2: { autoAlpha: 1, ...T(0.3, 0.5, "none") },
+        e2a: show(0.7), e2b: show(0.9) } },
+    { name: "episode 3", hold: 1.2, to: {
         e2a: out(), e2b: out(0.05),
-        ipod2: { autoAlpha: 0, _t: { at: 0.15, d: 0.6 } }, ipod3: { autoAlpha: 1, _t: { at: 0.15, d: 0.6 } },
-        e3a: show(0.55), e3b: show(0.75) } },
-    { name: "the folder", dur: 1.3, to: {
-        e3a: out(), e3b: out(0.05), podCtl: OFF,
-        ipod3: { autoAlpha: 0, x: -320, _t: { d: 0.7, e: "power2.in" } },
-        spot: { autoAlpha: 0, x: -60, _t: { at: 0.6, d: 0.8 } },
-        folderCam: { autoAlpha: 1, _t: { at: 0.5, d: 0.5 } },
-        fScene: { x: 0, autoAlpha: 1, _t: { at: 0.55, d: 1.1, e: "power3.out" }, _a: { at: 0.55, d: 0.5 } } } },
-    { name: "the folder opens", dur: 1.6, to: {
-        cover: { rotationY: -180, _t: { d: 1.6, e: "power2.inOut" } },
-        fBack: { autoAlpha: 1, scaleX: 1, scaleY: 1, _t: { d: 1.1, e: "power2.out" } },
-        docSmall: { autoAlpha: 1, scale: 1, _t: { at: 0.25, d: 1.1, e: "power2.out" } } } },
-    { name: "zoom onto the report", dur: 1.6, to: {
-        bg: { backgroundColor: "#efebe3", _t: { at: 0.4, d: 1.0 } },
-        folderCam: { scale: 1.568, x: -1032, y: -475, autoAlpha: 0, _t: { d: 1.6, e: "power3.inOut" }, _a: { at: 0.9, d: 0.6 } },
-        docWrap: { autoAlpha: 1, _t: { at: 1.0, d: 0.55 } } } },
-    { name: "the report slides over", dur: 1.4, to: {
-        docWrap: { x: 0, y: 0, _t: { d: 1.3, e: "power3.inOut" } },
-        hlW1: { autoAlpha: 1, _t: { at: 0.9, d: 0.7 } }, hlW2: { autoAlpha: 1, _t: { at: 0.9, d: 0.7 } },
-        hlB1: { scaleX: 1, _t: { at: 1.2, d: 0.6, e: "power2.inOut" } }, hlB2: { scaleX: 1, _t: { at: 1.65, d: 0.45, e: "power2.inOut" } },
-        p1a: show(0.7), p1b: show(0.9) } },
-    { name: "why the discrepancies", dur: 1.0, to: { p1a: out(), p1b: out(0.05), p2: show(0.45) } },
-    { name: "the page turns", dur: 1.4, to: {
-        docEO: { autoAlpha: 1, _t: { d: 0.01 } },
-        docWrap: { rotationY: -96, autoAlpha: 0, _t: { d: 1.3, e: "power2.in" }, _a: { at: 1.1, d: 0.2 } },
-        docShade: { autoAlpha: 1, _t: { d: 1.2, e: "power1.in" } },
-        p2: { autoAlpha: 0.45, _t: { d: 0.8 } } } },
-    { name: "a little history", dur: 1.0, to: { p2: out(), p3a: show(0.45), docWrap: { autoAlpha: 0, _t: { d: 0.01 } } } },
-    { name: "160,000 ports", dur: 1.0, to: { p3b: show(0.6), docDOE: { autoAlpha: 1, _t: { at: 0.05, d: 0.6 } }, docEO: { autoAlpha: 0, _t: { at: 0.05, d: 0.6 } } },
-      fx(tl) {   // flicker, then the new page settles
-        tl.fromTo("#docDOE", { autoAlpha: 0 }, { keyframes: [ { autoAlpha: 0.85, duration: 0.06 }, { autoAlpha: 0.05, duration: 0.08 }, { autoAlpha: 0.7, duration: 0.05 }, { autoAlpha: 0.15, duration: 0.1 }, { autoAlpha: 1, duration: 0.3 } ], ease: "none" }, 0.05);
-        tl.fromTo("#docEO", { autoAlpha: 1 }, { keyframes: [ { autoAlpha: 0.2, duration: 0.06 }, { autoAlpha: 0.9, duration: 0.08 }, { autoAlpha: 0.1, duration: 0.05 }, { autoAlpha: 0.6, duration: 0.1 }, { autoAlpha: 0, duration: 0.3 } ], ease: "none" }, 0.05);
+        ipod2: { autoAlpha: 0, ...T(0.3, 0.5, "none") }, ipod3: { autoAlpha: 1, ...T(0.3, 0.5, "none") },
+        e3a: show(0.7), e3b: show(0.9) } },
+    { name: "the folder", hold: 0.6, to: {
+        e3a: out(), e3b: out(0.05), podCtl: { autoAlpha: 0, ...T(0, 0.2) },
+        ipod3: { autoAlpha: 0, x: -420, ...T(0, 1.0, "power2.in") },
+        spot: { autoAlpha: 0, x: -60, ...T(0.8, 0.8) },
+        folderCam: { autoAlpha: 1, ...T(0.7, 0.3) },
+        fBack: { x: 0, autoAlpha: 1, ...T(0.8, 1.2, "power3.out") },
+        docSmall: { x: 0, autoAlpha: 1, ...T(0.8, 1.2, "power3.out") },
+        cover: { x: 0, autoAlpha: 1, ...T(0.8, 1.2, "power3.out") } } },
+    { name: "the folder opens", hold: 0.4, to: { cover: { rotationY: -180, ...T(0, 1.8, "power2.inOut") } } },
+    { name: "zoom onto the report", hold: 0.6, to: {
+        bg: { backgroundColor: "#efebe3", ...T(0.6, 1.0) },
+        folderCam: { scale: 1.568, x: -1032, y: -475, ...T(0, 1.7, "power2.inOut") },
+        docWrap: { autoAlpha: 1, ...T(1.7, 0.35, "none") } },
+      fx(tl, t0) { tl.to("#folderCam", { autoAlpha: 0, duration: 0.3, ease: "none" }, t0 + 2.05); } },
+    { name: "the report slides over", hold: 1.6, to: {
+        docWrap: { x: 0, y: 0, ...T(0, 1.4, "power2.inOut") },
+        hlW1: { autoAlpha: 1, ...T(1.0, 0.7) }, hlW2: { autoAlpha: 1, ...T(1.0, 0.7) },
+        hlB1: { scaleX: 1, ...T(1.4, 0.6, "power1.inOut") }, hlB2: { scaleX: 1, ...T(2.0, 0.45, "power1.inOut") },
+        p1a: show(0.8), p1b: show(1.0) } },
+    { name: "why the discrepancies", hold: 1.4, to: { p1a: out(), p1b: out(0.05), p2: show(0.5) } },
+    { name: "the page peels away", hold: 1.4, to: {
+        docEO: { autoAlpha: 1, ...T(0, 0.01, "none") },
+        peelP: { p: 1, ...T(0, 2.4, "power1.inOut") },
+        p2: { ...OUT, ...T(0.5, 0.9, "power1.in") },
+        p3a: show(1.5, 1.0) } },
+    { name: "160,000 ports", hold: 1.6, to: { p3b: show(0.5) },
+      fx(tl, t0) {   // same page, same spot: only the words change, with a flicker
+        tl.fromTo("#docDOE", { autoAlpha: 0 }, { keyframes: [ { autoAlpha: 0.85, duration: 0.06 }, { autoAlpha: 0.05, duration: 0.08 }, { autoAlpha: 0.7, duration: 0.05 }, { autoAlpha: 0.15, duration: 0.1 }, { autoAlpha: 1, duration: 0.3 } ], ease: "none" }, t0 + 0.05);
       } },
   ];
 
-  /* ---------- engine ---------- */
-  const audio = new Audio(); audio.preload = "none";
-  const N = STEPS.length;
-  const strip = p => { const o = { ...p }; delete o._t; delete o._a; return o; };
-  function stateAt(i) {
-    const s = {};
-    for (const k in BASE) s[k] = { ...BASE[k] };
-    for (let j = 0; j <= i; j++) for (const k in (STEPS[j].to || {})) Object.assign(s[k], STEPS[j].to[k]);
-    return s;
-  }
-  const target = k => k === "bg" ? bg : $(k);
-  // set the first state without animation
-  { const s0 = stateAt(0); for (const k in s0) gsap.set(target(k), strip(s0[k])); }
-
-  let cur = 0, tl = null, busy = false, queued = 0;
-  const ambient = i => {
-    $("roadDash").classList.toggle("run", i >= 1 && i <= 6);
-    if (i < 9 || i > 11) stopAudio();
-    else if (!audio.paused) { const src = `assets/audio/podcast-${i - 8}.mp3`; if (!audio.src.endsWith(src)) { audio.src = src; audio.play().catch(() => {}); } }
-  };
-
-  function go(to, instant) {
-    to = Math.max(0, Math.min(N - 1, to));
-    if (to === cur) return;
-    const fwd = to > cur, step = STEPS[fwd ? to : cur], st = stateAt(to);
-    if (tl) tl.progress(1).kill();
-    busy = !instant;
-    tl = gsap.timeline({ onComplete: () => { busy = false; if (queued) { const q = queued; queued = 0; go(cur + q); } } });
-    const jump = Math.abs(to - cur) > 1;
-    for (const k in st) {
-      const spec = (fwd && !jump && step.to && step.to[k]) || {};
-      const t = spec._t || {};
-      const p = strip(st[k]);
-      const d = instant ? 0 : jump ? 0.6 : fwd ? (t.d ?? step.dur ?? 1) : Math.min(0.9, (step.dur ?? 1) * 0.7);
-      const at = fwd && !jump && !instant ? (t.at ?? 0) : 0;
-      const ease = fwd && !jump ? (t.e ?? step.ease ?? "power2.inOut") : "power2.inOut";
-      if (spec._a && "autoAlpha" in p && !instant) {        // fade on its own clock while transforms run on theirs
-        const a = p.autoAlpha; delete p.autoAlpha;
-        tl.to(target(k), { autoAlpha: a, duration: spec._a.d, ease: "power1.inOut" }, spec._a.at);
-      }
-      tl.to(target(k), { ...p, duration: d, ease, overwrite: "auto" }, at);
+  /* ---------- page peel: the fold line x + y = c sweeps from the bottom-right corner to the top-left ---------- */
+  const PW = 638, PH = 820, peelP = { p: 0 };
+  const docWrap = $("docWrap"), flap = $("flap"), foldShade = $("foldShade"), flapG = $("flapG"), foldS = $("foldS"), peelSvg = $("peel");
+  function clipHalf(poly, c, keepBelow) {   // Sutherland–Hodgman against x + y = c
+    const inside = p => keepBelow ? p[0] + p[1] <= c : p[0] + p[1] >= c, res = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length], ia = inside(a), ib = inside(b);
+      if (ia) res.push(a);
+      if (ia !== ib) { const k = (c - a[0] - a[1]) / ((b[0] + b[1]) - (a[0] + a[1])); res.push([a[0] + k * (b[0] - a[0]), a[1] + k * (b[1] - a[1])]); }
     }
-    if (fwd && !jump && !instant && step.fx) step.fx(tl);
-    cur = to;
-    gsap.to("#progress", { scaleX: cur / (N - 1), duration: 0.6, ease: "power2.out" });
-    ambient(cur);
-    if (history.replaceState) history.replaceState(null, "", "#" + cur);
+    return res;
+  }
+  const pts = poly => poly.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+  let lastP = -1;
+  function drawPeel() {
+    const p = peelP.p;
+    if (p === lastP) return; lastP = p;
+    if (p <= 0.0005) { docWrap.style.clipPath = "none"; flap.setAttribute("points", ""); foldShade.setAttribute("points", ""); return; }
+    const c = (PW + PH) * (1 - p) - 80 * p;
+    const rect = [[0, 0], [PW, 0], [PW, PH], [0, PH]];
+    const keep = clipHalf(rect, c, true), folded = clipHalf(rect, c, false);
+    docWrap.style.clipPath = keep.length > 2 ? `polygon(${keep.map(q => q[0].toFixed(1) + "px " + q[1].toFixed(1) + "px").join(",")})` : "polygon(0 0, 0 0, 0 0)";
+    flap.setAttribute("points", pts(folded.map(q => [c - q[1], c - q[0]])));
+    foldShade.setAttribute("points", pts(folded));
+    const m = c / 2, tip = [c - PH, c - PW];
+    flapG.setAttribute("x1", m); flapG.setAttribute("y1", m); flapG.setAttribute("x2", (m + tip[0]) / 2); flapG.setAttribute("y2", (m + tip[1]) / 2);
+    foldS.setAttribute("x1", m); foldS.setAttribute("y1", m); foldS.setAttribute("x2", m + 60); foldS.setAttribute("y2", m + 60);
+    peelSvg.style.opacity = p > 0.84 ? Math.max(0, 1 - (p - 0.84) / 0.16) : 1;
   }
 
-  /* ---------- input: one gesture = one step ---------- */
-  let lastWheel = 0, acc = 0, spent = false;
-  addEventListener("wheel", e => {
-    e.preventDefault();
-    const now = performance.now();
-    if (now - lastWheel > 180) { spent = false; acc = 0; }      // a pause means a new gesture
-    lastWheel = now;
-    if (spent) return;
-    acc += e.deltaY;
-    if (Math.abs(acc) > 24) { spent = true; const d = Math.sign(acc); acc = 0; if (busy) queued = d; else go(cur + d); }
-  }, { passive: false });
-  addEventListener("keydown", e => {
-    if (busy && !["Home", "End"].includes(e.key)) return;
-    if (["ArrowDown", "PageDown", " ", "ArrowRight"].includes(e.key)) { e.preventDefault(); go(cur + 1); }
-    else if (["ArrowUp", "PageUp", "ArrowLeft"].includes(e.key)) { e.preventDefault(); go(cur - 1); }
-    else if (e.key === "Home") go(0, true); else if (e.key === "End") go(N - 1, true);
+  /* ---------- one timeline from the steps ---------- */
+  const target = k => k === "bg" ? bg : k === "peelP" ? peelP : $(k);
+  const strip = p => { const o = { ...p }; delete o._t; return o; };
+  for (const k in BASE) gsap.set(target(k), strip(BASE[k]));
+  const master = gsap.timeline({ paused: true, defaults: { immediateRender: false } });
+  const labels = [];
+  let t = 0;
+  STEPS.forEach((step, i) => {
+    labels.push(t);
+    if (i === 0) { step.end = t; t += step.hold || 0.5; return; }
+    let end = 0.6;
+    for (const k in (step.to || {})) {
+      const spec = step.to[k], tt = spec._t || {}, at = tt.at ?? 0, d = tt.d ?? 1;
+      master.to(target(k), { ...strip(spec), duration: d, ease: tt.e ?? "power2.inOut" }, t + at);
+      end = Math.max(end, at + d);
+    }
+    if (step.fx) step.fx(master, t);
+    t = Math.max(t + end, labels[i] + (master.duration() - labels[i] > 0 ? 0 : 0));
+    t = Math.max(t, master.duration());
+    step.end = t;
+    t += step.hold ?? 1;
   });
-  let ty = null;
-  addEventListener("touchstart", e => { ty = e.touches[0].clientY; }, { passive: true });
-  addEventListener("touchmove", e => { e.preventDefault(); }, { passive: false });
-  addEventListener("touchend", e => { if (ty == null || busy) return; const dy = ty - e.changedTouches[0].clientY; if (Math.abs(dy) > 40) go(cur + Math.sign(dy)); ty = null; });
+  master.to({}, { duration: 0.01 }, t);   // keep the last hold
+  labels.push(t);
 
-  /* ---------- podcast audio ---------- */
-  const epAt = () => cur - 8;                 // steps 9, 10, 11 are episodes 1, 2, 3
-  function stopAudio() { if (!audio.paused) audio.pause(); }
+  /* ---------- scroll drives the timeline ---------- */
+  const spacer = $("spacer");
+  const pxPerSec = () => Math.max(260, innerHeight * 0.42);
+  const sizeSpacer = () => { spacer.style.height = (master.duration() * pxPerSec() + innerHeight) + "px"; };
+  sizeSpacer();
+  ScrollTrigger.create({ trigger: spacer, start: "top top", end: () => "+=" + master.duration() * pxPerSec(), scrub: 1.1, animation: master, invalidateOnRefresh: false });
+  addEventListener("resize", () => { sizeSpacer(); ScrollTrigger.refresh(); });
+
+  /* ---------- ambient: the road keeps moving, audio follows the episode ---------- */
+  const audio = new Audio(); audio.preload = "none";
+  const epAt = time => { for (let e = 1; e <= 3; e++) { if (time >= STEPS[5 + e].end - 0.6 && time < labels[6 + e] + 0.6) return e; } return 0; };
+  let lastEp = 0, dashOn = null;
+  function ambient() {
+    const time = master.time();
+    const on = time > labels[1] + 0.15 && time < labels[4] + 0.5;
+    if (on !== dashOn) { $("roadDash").classList.toggle("run", on); dashOn = on; }
+    const ep = epAt(time);
+    if (ep !== lastEp) {
+      if (!ep) audio.pause();
+      else if (!audio.paused) { audio.src = `assets/audio/podcast-${ep}.mp3`; audio.play().catch(() => {}); }
+      lastEp = ep;
+    }
+    drawPeel();
+  }
+  master.eventCallback("onUpdate", ambient);
+  const scrollToStep = i => window.scrollTo({ top: (STEPS[i].end + 0.05) * pxPerSec(), behavior: "smooth" });
   $("playBtn").addEventListener("click", () => {
-    const ep = epAt(); if (ep < 1 || ep > 3) return;
-    $("playBtn").classList.add("heard");
-    gsap.to("#listen", { autoAlpha: 0, duration: 0.4 });
+    const ep = epAt(master.time()); if (!ep) return;
     const src = `assets/audio/podcast-${ep}.mp3`;
     if (!audio.src.endsWith(src)) { audio.src = src; audio.currentTime = 0; }
     audio.paused ? audio.play().catch(() => {}) : audio.pause();
   });
-  $("nextBtn").addEventListener("click", () => { if (!busy) { const playing = !audio.paused; go(cur + 1); if (playing && epAt() <= 3) { audio.src = `assets/audio/podcast-${epAt()}.mp3`; audio.play().catch(() => {}); } } });
-  $("prevBtn").addEventListener("click", () => { if (!busy && epAt() > 1) { const playing = !audio.paused; go(cur - 1); if (playing) { audio.src = `assets/audio/podcast-${epAt()}.mp3`; audio.play().catch(() => {}); } } });
+  $("nextBtn").addEventListener("click", () => { const ep = epAt(master.time()); if (ep) scrollToStep(ep < 3 ? 6 + ep : 9); });
+  $("prevBtn").addEventListener("click", () => { const ep = epAt(master.time()); if (ep > 1) scrollToStep(4 + ep); });
 
-  /* ---------- deep link for review: #12 opens step 12 ---------- */
+  /* review helper: open with #7 to land on the finished state of step 7 */
   const h = parseInt(location.hash.slice(1), 10);
-  if (h > 0) go(h, true);
-  window.__story = { go, get cur() { return cur; }, N, STEPS };
+  if (h > 0 && h < STEPS.length) requestAnimationFrame(() => window.scrollTo(0, (STEPS[h].end + 0.05) * pxPerSec()));
+  window.__story = { master, labels, STEPS, pxPerSec };
 }
 </script>
 </body>
