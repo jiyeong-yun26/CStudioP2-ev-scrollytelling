@@ -424,7 +424,7 @@ Scales: Categorical, Percent</p>
   <div id="tlAxisG" class="l">
     <div id="tlAxis" class="l"></div>
     <svg id="tlDots" class="l" style="left:1303px;top:536px" width="110" height="20" aria-hidden="true"><path d="M3 10H92" stroke="#141416" stroke-width="3" stroke-dasharray="4 8"/><path d="M97 5l9 5-9 5z" fill="#8c877e"/></svg>
-    <div class="l tick" style="left:601px"></div><div class="l tick" style="left:811px"></div><div class="l tick" style="left:1021px"></div><div class="l tick" style="left:1231px"></div>
+    <div class="l tick tk" style="left:601px"></div><div class="l tick tk" style="left:811px"></div><div class="l tick tk" style="left:1021px"></div><div class="l tick tk" style="left:1231px"></div>
     <div id="tlNow" class="l"><i></i><i></i><span>Now</span></div>
     <span id="tlTime">Time</span>
   </div>
@@ -918,6 +918,9 @@ Scales: Time, Categorical</p>
       fx(tl, t0) {
         tl.to(lgs, { ...OUT, duration: 0.5, ease: "power2.in", stagger: 0.03 }, t0);
         tl.to(cells.map(c => c.g), { autoAlpha: 0, duration: 0.4, ease: "none", stagger: { each: 0.004, from: "end" } }, t0);
+        // ticks and the dotted tail appear as the line reaches them
+        [0.3, 0.5, 0.66, 0.84].forEach((k, i) => tl.to(document.querySelectorAll(".tk")[i], { autoAlpha: 1, duration: 0.2, ease: "none" }, t0 + 0.55 + 1.1 * k));
+        tl.to(["#tlDots", "#tlTime"], { autoAlpha: 1, duration: 0.4, ease: "none" }, t0 + 1.6);
         tl.to(tlcs.slice(0, 3), { autoAlpha: 1, y: 0, duration: 0.6, ease: "back.out(1.6)", stagger: 0.14 }, t0 + 1.4);
       } },
     { name: "more every year", hold: 1.0, to: { tlNow: { x: 182, ...T(0, 1.0, "power2.inOut") } },
@@ -1089,6 +1092,7 @@ Scales: Time, Categorical</p>
   for (const k in BASE) gsap.set(target(k), strip(BASE[k]));
   gsap.set(qW, HID);
   gsap.set(tlcs, { autoAlpha: 0, y: 24 });
+  gsap.set([".tk", "#tlDots", "#tlTime"], { autoAlpha: 0 });
   gsap.set(ghs, { autoAlpha: 0, scale: 0.8, transformOrigin: "50% 100%" });
   gsap.set(usColEls.map(c => c.g), { autoAlpha: 0 });
   gsap.set(caEls.map(c => c.r), { opacity: 0 });
