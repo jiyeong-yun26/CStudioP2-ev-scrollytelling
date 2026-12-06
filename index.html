@@ -37,7 +37,7 @@
           background: linear-gradient(#2d3035 0, #2c2f35 2670px, #1a2029 2950px, #151b24 3080px, #151b24 100%); }
   #roadDash { position: absolute; left: 135px; top: -120px; width: 10px; height: 5400px;
               background: repeating-linear-gradient(to bottom, #7d7d7b 0 64px, transparent 64px 120px); }
-  #roadDash.run { animation: dash 0.42s linear infinite; }
+  #roadDash.run { animation: dash 0.2s linear infinite; }
   @keyframes dash { to { transform: translateY(-120px); } }
   #roadFade { left: -3000px; top: 640px; width: 7920px; height: 2500px; background: linear-gradient(rgba(16,22,32,0) 0, #101620 405px, #101620 100%); }
   #flood { left: -1000px; top: 254px; width: 3920px; height: 848px; }
@@ -948,8 +948,7 @@ Scales: Categorical, Percent</p>
       .to(cursorEl, { opacity: 1, duration: 0.3 }, 0.6)
       .to(cursorEl, { x: a.x, y: a.y, duration: 0.9, ease: "power2.inOut" }, 0.6)
       .call(() => setL(0))
-      .to(cursorEl, { scale: 0.9, duration: 0.12, yoyo: true, repeat: 1 }, "+=0.15")
-      .to(cursorEl, { x: b.x, y: b.y, duration: 0.7, ease: "power2.inOut" }, "+=1.0")
+      .to(cursorEl, { x: b.x, y: b.y, duration: 0.7, ease: "power2.inOut" }, "+=1.3")
       .call(() => setL(3))
       .to(cursorEl, { x: b.x + 140, y: b.y + 190, opacity: 0, duration: 0.6, ease: "power1.in" }, "+=1.0")
       .call(() => setL(-1), null, "-=0.35");
