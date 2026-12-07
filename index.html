@@ -245,6 +245,12 @@
   #snd:hover, #snd:focus-visible { background: rgba(16,22,32,.62); opacity: 1; }
   #snd:focus-visible { outline: 3px solid #76bbff; outline-offset: 3px; }
   #snd .x { display: none; }
+  /* browsers keep audio silent until the first click or key press, so the opening and the podcast ask for one */
+  #sndHint { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); margin: 0; height: 30px; padding: 0 12px; border-radius: 15px; z-index: 5;
+             display: flex; align-items: center; color: #fff; background: rgba(16,22,32,.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+             font: 600 12px/1 "Public Sans", sans-serif; white-space: nowrap; pointer-events: none;
+             opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s; }
+  #sndHint.on { opacity: .72; visibility: visible; transition: opacity .5s ease, visibility 0s; }
   /* story progress: a slim rail on the right edge; drag or click it to move through the story */
   #rail { position: fixed; right: 10px; top: 24px; bottom: 70px; width: 14px; z-index: 5; cursor: pointer; touch-action: none; }
   #rail::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: rgba(128,128,128,.32); transition: width .2s ease, left .2s ease; }
@@ -566,6 +572,7 @@ Scales: Time, Categorical</p>
 <div id="spacer"></div>
 <div id="rail" aria-hidden="true"><div id="railThumb"></div></div>
 <button id="toTop" type="button" aria-label="Back to top"><svg width="11" height="13" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 15V2M1.5 7.5L7 2l5.5 5.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back to top</span></button>
+<p id="sndHint" aria-live="polite">Click anywhere to turn on sound</p>
 <button id="snd" type="button" aria-label="Sound on" aria-pressed="true">
   <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.6L12.5 5v14l-4.9-4.5H4z" fill="currentColor"/><path class="w1" d="M15.6 9.2a4 4 0 0 1 0 5.6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path class="w2" d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path class="x" d="M16 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
 </button>
@@ -1233,6 +1240,7 @@ Scales: Time, Categorical</p>
     if (Math.abs(master.time() - cur) > 1e-7) master.time(cur);
     podFrame();
     drawRail();
+    hintFrame(cur);
     requestAnimationFrame(tick);
   }
   addEventListener("resize", () => { const tm = cur; sizeSpacer(); if (!locked) window.scrollTo(0, timeToScroll(tm)); });
@@ -1285,7 +1293,21 @@ Scales: Time, Categorical</p>
     startedAt = performance.now();
     audio.play().catch(() => { playingEp = 0; });   // blocked until the first click or key press
   }
+  let gestured = false;
+  const sndHint = $("sndHint");
+  function hintFrame(time) {
+    const want = !gestured && soundOn && time < labels[iFolder] + 0.6;
+    if (want !== sndHint.classList.contains("on")) sndHint.classList.toggle("on", want);
+  }
   function unlock() {
+    if (!gestured) {
+      gestured = true; hintFrame(0);
+      // play the element once inside the gesture, silently, so later episodes may start without another click (Safari needs this)
+      if (!epAt(master.time())) {
+        audio.muted = true; audio.src = "assets/audio/podcast-1.mp3";
+        audio.play().then(() => { if (!playingEp) audio.pause(); audio.muted = false; }).catch(() => { audio.muted = false; });
+      }
+    }
     if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
     if (actx && actx.state === "suspended") actx.resume();
     hookAnalyser();
