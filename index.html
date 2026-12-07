@@ -71,11 +71,6 @@
   #e2b { top: 371px; }
   #e3a { top: 142px; font-weight: 600; }
   #e3b { top: 295px; font-weight: 400; line-height: 36px; }
-  .pod { position: absolute; border-radius: 50%; border: 0; background: transparent; cursor: pointer; padding: 0; }
-  #playBtn { left: 1195px; top: 826px; width: 80px; height: 80px; }
-  #nextBtn { left: 1309px; top: 834px; width: 64px; height: 64px; }
-  #nextBub { left: 1388px; top: 766px; width: 262px; height: 88px; border-radius: 30px; }
-  #prevBtn { left: 1101px; top: 834px; width: 64px; height: 64px; }
   .pod:focus-visible { outline: 3px solid #76bbff; outline-offset: 3px; }
 
   /* folder */
@@ -159,8 +154,18 @@
   #stage.lh #hWrap { opacity: 1; }
   #hWrap, #cursor { pointer-events: none; }
   #cursor { opacity: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
-  #wave { position: absolute; left: 1086px; top: 466px; width: 302px; height: 80px; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
-  #wave.on { opacity: 1; }
+  #pod { left: 1087px; top: 260px; width: 407px; height: 699px; transform-origin: 0 0; }
+  #podStatus { position: absolute; left: 46px; top: 81px; font-size: 11.35px; line-height: 16px; font-weight: 700; color: #f06342; white-space: nowrap; letter-spacing: .02em; }
+  #wave { position: absolute; left: 40px; top: 212px; width: 312px; height: 150px; pointer-events: none; }
+  .podb { position: absolute; border-radius: 50%; border: 0; padding: 0; background: transparent; cursor: pointer; pointer-events: none; display: grid; place-items: center;
+          transition: transform .2s ease; -webkit-tap-highlight-color: transparent; }
+  #pod.live .podb { pointer-events: auto; }
+  .podb:hover { transform: scale(1.05); } .podb:active { transform: scale(.96); }
+  .podb:focus-visible { outline: 3px solid #76bbff; outline-offset: 3px; }
+  #playBtn { background: #f06342; }
+  #playBtn .ic-play { margin-left: 4px; }
+  #playBtn .ic-pause, #playBtn.playing .ic-play { display: none; }
+  #playBtn.playing .ic-pause { display: block; }
   #waffle.lhov .cell .n, #waffle.lhov .cell .b, #waffle.lhov .cell .z { transition: fill .3s ease; }
 
 
@@ -243,6 +248,20 @@
   #snd:hover { background: rgba(16,22,32,.62); }
   #snd:focus-visible { outline: 3px solid #76bbff; outline-offset: 3px; }
   #snd .x { display: none; }
+  /* story progress: a slim rail on the right edge; drag or click it to move through the story */
+  #rail { position: fixed; right: 10px; top: 24px; bottom: 84px; width: 14px; z-index: 5; cursor: pointer; touch-action: none; }
+  #rail::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: rgba(128,128,128,.32); transition: width .2s ease, left .2s ease; }
+  #railThumb { position: absolute; left: 5px; top: 0; width: 4px; height: 56px; border-radius: 2px; background: #fff; mix-blend-mode: difference;
+               transition: width .2s ease, left .2s ease; }
+  #rail:hover::before, #rail.drag::before { left: 3px; width: 8px; border-radius: 4px; }
+  #rail:hover #railThumb, #rail.drag #railThumb { left: 3px; width: 8px; border-radius: 4px; }
+  #toTop { position: fixed; right: 76px; bottom: 20px; height: 44px; padding: 0 18px 0 16px; border-radius: 22px; border: 0; cursor: pointer; z-index: 5;
+           display: flex; align-items: center; gap: 8px; color: #fff; background: rgba(16,22,32,.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+           font: 600 15px/1 "Public Sans", sans-serif; opacity: 0; visibility: hidden; transform: translateY(8px);
+           transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s, background-color .25s ease; }
+  #toTop.on { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .35s ease, visibility 0s, background-color .25s ease; }
+  #toTop:hover { background: rgba(16,22,32,.62); }
+  #toTop:focus-visible { outline: 3px solid #76bbff; outline-offset: 3px; }
   #snd[aria-pressed="false"] .w1, #snd[aria-pressed="false"] .w2 { display: none; }
   #snd[aria-pressed="false"] .x { display: inline; }
 
@@ -275,9 +294,22 @@
   </div>
   <h2 id="tDesk" class="t">Reported vs. Real-World Charging</h2>
   <div id="spot" class="l spot"></div>
-  <img id="ipod1" class="l" src="assets/v3/ipod1.webp" width="1060" height="960" alt="Podcast player: UC Davis’s EV Charging Research, episode 1, Only 72% Succeeded" style="left:837px;top:120px" />
-  <img id="ipod2" class="l" src="assets/v3/ipod2.webp" width="592" height="706" alt="Podcast player, episode 2, Public ≠ Accessible" style="left:1046px;top:253px" />
-  <img id="ipod3" class="l" src="assets/v3/ipod3.webp" width="1060" height="960" alt="Podcast player, episode 3, Missing from the App" style="left:837px;top:120px" />
+  <!-- the player: one element from the desk to the close-up, with live status, waveform, progress and controls -->
+  <div id="pod" class="l">
+    <img id="ipod1" class="l" src="assets/v3/ipod-e1.webp" width="407" height="699" alt="Podcast player: UC Davis’s EV Charging Research, episode 1, Only 72% Succeeded" />
+    <img id="ipod2" class="l" src="assets/v3/ipod-e2.webp" width="408" height="702" alt="Podcast player, episode 2, Public ≠ Accessible" style="left:-1px;top:-3px" />
+    <img id="ipod3" class="l" src="assets/v3/ipod-e3.webp" width="407" height="699" alt="Podcast player, episode 3, Missing from the App" />
+    <span id="podStatus" aria-live="polite">●&nbsp;&nbsp;PAUSED</span>
+    <canvas id="wave" width="624" height="300" aria-hidden="true"></canvas>
+    <button id="prevBtn" class="podb" type="button" aria-label="Previous episode" style="left:56px;top:582px;width:62px;height:62px"></button>
+    <button id="playBtn" class="podb" type="button" aria-label="Play" style="left:149px;top:572px;width:80px;height:80px">
+      <svg class="ic-play" width="26" height="31" viewBox="0 0 26 31" aria-hidden="true"><path d="M0 31V0L26 15.5Z" fill="#fff"/></svg>
+      <svg class="ic-pause" width="17" height="28.2" viewBox="0 0 16.85 28.21" aria-hidden="true"><path d="M5.96 0V28.21H0V0ZM16.85 0V28.21H10.88V0Z" fill="#fff"/></svg>
+    </button>
+    <button id="nextBtn" class="podb" type="button" aria-label="Next episode" style="left:264px;top:582px;width:62px;height:62px"></button>
+    <img id="podBub" class="l" src="assets/v3/next-bubble.webp" width="249" height="78.5" alt="" style="left:354px;top:516px" />
+    <button id="nextBub" class="podb" type="button" aria-label="Play next episode" style="left:354px;top:516px;width:249px;height:72px;border-radius:14px"></button>
+  </div>
   <p id="e1a" class="t ep"><b>UC Davis is</b> running a three-year field study with the California Energy Commission, sending students to test thousands of chargers across the state.</p>
   <p id="e1b" class="t ep">Preliminary results show that only around</p>
   <p id="e1c" class="t epH">72<small>%</small></p>
@@ -286,12 +318,6 @@
   <p id="e2b" class="t ep">Some chargers listed as “public” sit behind access restrictions, such as hotel or customer-only lots.<br /><br />They still count toward the total, even when most drivers can’t use them.</p>
   <h2 id="e3a" class="t epH">Missing from the App</h2>
   <p id="e3b" class="t ep">EV charging apps and maps don’t always show up-to-date information.<br /><br />Chargers may be broken, moved, or newly installed before the listings are updated.</p>
-  <div id="podCtl" class="l" style="width:1920px;height:1080px;pointer-events:none">
-    <button id="prevBtn" class="pod" type="button" aria-label="Previous episode" style="pointer-events:auto"></button>
-    <button id="playBtn" class="pod" type="button" aria-label="Play or pause this episode" style="pointer-events:auto"></button>
-    <button id="nextBtn" class="pod" type="button" aria-label="Next episode" style="pointer-events:auto"></button>
-    <button id="nextBub" class="pod" type="button" aria-label="Play next episode" style="pointer-events:auto"></button>
-  </div>
 
   <!-- 3 · Folder -->
   <div id="folderCam" class="l">
@@ -423,7 +449,6 @@ Scales: Categorical, Percent</p>
   <div id="bx3" class="t bx">5.9%</div>
   <div id="hWrap" class="l"><div id="hBox" class="t bx nb" style="left:1040px;top:550px"></div></div>
   <svg id="cursor" class="l" width="30" height="42" viewBox="0 0 30 42" aria-hidden="true"><path d="M2 2v31.5l8.2-7.6 5.3 12.4 5.6-2.4-5.3-12.2H27z" fill="#101620" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>
-  <canvas id="wave" width="604" height="160" aria-hidden="true"></canvas>
 
   <!-- 6 · Reality 1: the omitted chargers -->
   <div id="tlAxisG" class="l">
@@ -545,6 +570,8 @@ Scales: Time, Categorical</p>
   </section>
 </div>
 <div id="spacer"></div>
+<div id="rail" aria-hidden="true"><div id="railThumb"></div></div>
+<button id="toTop" type="button" aria-label="Back to top"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 15V2M1.5 7.5L7 2l5.5 5.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back to top</span></button>
 <button id="snd" type="button" aria-label="Sound on" aria-pressed="true">
   <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.6L12.5 5v14l-4.9-4.5H4z" fill="currentColor"/><path class="w1" d="M15.6 9.2a4 4 0 0 1 0 5.6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path class="w2" d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path class="x" d="M16 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
 </button>
@@ -724,6 +751,13 @@ Scales: Time, Categorical</p>
   const gchs = [...document.querySelectorAll(".gch")];
   const citEl = $("cit");
 
+  /* the player is drawn at its close-up size (407 px) and placed so it rides exactly on the desk:
+     desk point (687, 653) is where it lies, at 196/407 of its size */
+  const POD = { r: 196 / 407, L: [1087, 260], P: [687, 653],
+    x(k, dx) { return dx + k * this.P[0] - this.L[0]; }, y(k, dy) { return dy + k * this.P[1] - this.L[1]; } };
+  POD.k = 1 / POD.r;                                   // desk scale at the close-up
+  POD.dx = POD.L[0] - POD.P[0] * POD.k; POD.dy = POD.L[1] - POD.P[1] * POD.k;
+
   // starting values for every layer; each step lists only what changes
   const BASE = {
     bg: { backgroundColor: "#101620" },
@@ -738,10 +772,10 @@ Scales: Time, Categorical</p>
     desk: { autoAlpha: 0, scale: 1.06, x: -57.6, y: -32.4 },
     deskDim: ON, deskLit: OFF, tDesk: HID,
     spot: { autoAlpha: 0, scale: 0.85, rotation: -31 },
-    ipod1: { autoAlpha: 0, x: -304.5, y: 457.3, scale: 1 / 1.9, transformOrigin: "0px 0px" },
-    ipod2: OFF, ipod3: { autoAlpha: 0, x: 0 },
+    // the player sits on the desk at 196 px wide and is glued to the desk's own moves (see POD below)
+    pod: { autoAlpha: 0, x: POD.x(1.06, -57.6), y: POD.y(1.06, -32.4), scale: 1.06 * POD.r, transformOrigin: "0px 0px", filter: "brightness(0.33)" },
+    ipod1: ON, ipod2: OFF, ipod3: OFF, podBub: OFF,
     e1a: HID, e1b: HID, e1c: HID, e1d: HID, e2a: HID, e2b: HID, e3a: HID, e3b: HID,
-    podCtl: OFF,
     folderCam: { autoAlpha: 0, x: 0, y: 0, scale: 1 },
     spot2: { autoAlpha: 1, rotation: -31 },
     fBack: { x: 420, autoAlpha: 0 }, docSmall: { x: 420, autoAlpha: 0 }, cover: { rotationY: 0, x: 420, autoAlpha: 0 },
@@ -799,22 +833,23 @@ Scales: Time, Categorical</p>
         tQ: { ...OUT, ...T(0, 0.55, "power2.in") },
         road: cut, roadFade: cut, car: cut, glow: cut, flood: cut, beam: cut,
         desk: { scale: 1, x: 0, y: 0, ...T(0.5, 1.8, "power2.out") },
+        pod: { scale: POD.r, x: POD.x(1, 0), y: POD.y(1, 0), ...T(0.5, 1.8, "power2.out") },
         tDesk: show(1.3, 1.1) },
       fx(tl, t0) {   // the desk (and its bleed) dissolves straight over the yellow, so no other colour shows in between
-        tl.to("#desk", { autoAlpha: 1, duration: 0.9, ease: "power1.inOut" }, t0 + 0.45);
+        tl.to(["#desk", "#pod"], { autoAlpha: 1, duration: 0.9, ease: "power1.inOut" }, t0 + 0.45);
         tl.to("#yellow", { autoAlpha: 0, duration: 0.01, ease: "none" }, t0 + 1.4);
         tl.to(bg, { backgroundColor: "#5e5e5e", duration: 0.01, ease: "none" }, t0 + 1.4);
       } },
     { name: "the lamp flickers on", auto: true, hold: 1.0, to: { tDesk: out(0, 0.5) },
-      fx(tl, t0) { tl.fromTo("#deskLit", { autoAlpha: 0 }, { keyframes: [ { autoAlpha: 0.75, duration: 0.07 }, { autoAlpha: 0.08, duration: 0.09 }, { autoAlpha: 0.9, duration: 0.06 }, { autoAlpha: 0.3, duration: 0.12 }, { autoAlpha: 1, duration: 0.5 } ], ease: "none" }, t0 + 0.2); } },
+      fx(tl, t0) { tl.fromTo("#deskLit", { autoAlpha: 0 }, { keyframes: [ { autoAlpha: 0.75, duration: 0.07 }, { autoAlpha: 0.08, duration: 0.09 }, { autoAlpha: 0.9, duration: 0.06 }, { autoAlpha: 0.3, duration: 0.12 }, { autoAlpha: 1, duration: 0.5 } ], ease: "none" }, t0 + 0.2);
+        tl.to("#pod", { keyframes: [ { filter: "brightness(0.83)", duration: 0.07 }, { filter: "brightness(0.38)", duration: 0.09 }, { filter: "brightness(0.93)", duration: 0.06 }, { filter: "brightness(0.53)", duration: 0.12 }, { filter: "brightness(1)", duration: 0.5 } ], ease: "none" }, t0 + 0.2); } },
     { name: "zoom into the podcast", hold: 1.4, to: {
         bg: { backgroundColor: "#101620", ...T(0.9, 0.9) },
-        desk: { scale: 1.9, x: -174.8, y: -976.9, ...T(0, 1.8, "power2.inOut") },
-        ipod1: { x: 0, y: 0, scale: 1, ...T(0, 1.8, "power2.inOut") },
+        desk: { scale: POD.k, x: POD.dx, y: POD.dy, ...T(0, 1.8, "power2.inOut") },
+        pod: { x: 0, y: 0, scale: 1, ...T(0, 1.8, "power2.inOut") },
         spot: { autoAlpha: 1, scale: 1, ...T(1.0, 1.0, "power2.out") },
-        e1a: show(1.5), e1b: show(1.7), e1c: show(1.85, 1.1), e1d: show(2.0), podCtl: { autoAlpha: 1, ...T(1.8, 0.3) } },
-      fx(tl, t0) {   // the two images line up exactly; swap them once the camera is mostly in
-        tl.to("#ipod1", { autoAlpha: 1, duration: 0.35, ease: "none" }, t0 + 1.1);
+        e1a: show(1.5), e1b: show(1.7), e1c: show(1.85, 1.1), e1d: show(2.0), podBub: { autoAlpha: 1, ...T(1.8, 0.4) } },
+      fx(tl, t0) {   // the desk falls away into the dark; the player, riding on it, stays
         tl.to("#desk", { autoAlpha: 0, duration: 0.6, ease: "none" }, t0 + 1.35);
       } },
     { name: "episode 2", hold: 1.2, to: {
@@ -826,8 +861,8 @@ Scales: Time, Categorical</p>
         ipod2: { autoAlpha: 0, ...T(0.3, 0.5, "none") }, ipod3: { autoAlpha: 1, ...T(0.3, 0.5, "none") },
         e3a: show(0.7), e3b: show(0.9) } },
     { name: "the folder", hold: 0.6, to: {
-        e3a: out(), e3b: out(0.05), podCtl: { autoAlpha: 0, ...T(0, 0.2) },
-        ipod3: { autoAlpha: 0, x: -420, ...T(0, 1.0, "power2.in") },
+        e3a: out(), e3b: out(0.05), podBub: { autoAlpha: 0, ...T(0, 0.2) },
+        pod: { autoAlpha: 0, x: -420, ...T(0, 1.0, "power2.in") },
         spot: { autoAlpha: 0, x: -60, ...T(0.8, 0.8) },
         folderCam: { autoAlpha: 1, ...T(0.7, 0.3) },
         fBack: { x: 0, autoAlpha: 1, ...T(0.8, 1.2, "power3.out") },
@@ -1009,16 +1044,18 @@ Scales: Time, Categorical</p>
       fx(tl, t0) { tl.to("#barrier", { keyframes: [ { autoAlpha: 0.65, duration: 0.06 }, { autoAlpha: 0.2, duration: 0.08 }, { autoAlpha: 1, duration: 0.25 } ], ease: "none" }, t0 + 1.55); } },
 
     /* ---------- part 3 · AFDC's efforts ---------- */
+    // a gentle hand-over: the garage sinks and fades while a white sheet rises over it, then the efforts write themselves in
     { name: "AFDC's efforts", hold: 1.4, to: {
-        r2T2: out(), r2S4: out(0.05), r2B4: out(0.1),
-        road3: { autoAlpha: 0, ...T(0, 0.6) }, garage: { autoAlpha: 0, ...T(0, 0.6) }, barrier: { autoAlpha: 0, ...T(0, 0.5) },
-        beamG: { autoAlpha: 0, ...T(0, 0.5) }, aCar: { autoAlpha: 0, ...T(0, 0.6) },
-        efBg: { y: 0, ...T(0.3, 1.4, "power3.inOut") },   // a white sheet slides up over the dark garage
-        efT: show(1.0), efB: show(1.2), c5: show(1.4),
-        efLine: { scaleX: 1, ...T(1.1, 1.0, "power2.inOut") },
-        efTk1: { autoAlpha: 1, scaleY: 1, ...T(1.5, 0.4, "power2.out") }, efTk2: { autoAlpha: 1, scaleY: 1, ...T(1.8, 0.4, "power2.out") },
-        efP1: show(1.6), efP2: show(1.9) },
-      fx(tl, t0) { tl.to(gchs, { autoAlpha: 0, duration: 0.5, ease: "none" }, t0); } },
+        r2T2: out(0.1, 0.9), r2S4: out(0.25, 0.9), r2B4: out(0.4, 0.9),
+        road3: { autoAlpha: 0, y: 80, ...T(0.2, 1.6, "power1.inOut") }, garage: { autoAlpha: 0, y: 140, ...T(0.2, 1.6, "power1.inOut") },
+        barrier: { autoAlpha: 0, y: 120, ...T(0.2, 1.4, "power1.inOut") },
+        beamG: { autoAlpha: 0, y: 100, ...T(0.1, 1.2, "power1.inOut") }, aCar: { autoAlpha: 0, y: 504, ...T(0.1, 1.5, "power1.inOut") },
+        efBg: { y: 0, ...T(0.7, 2.5, "power2.inOut") },   // the white sheet slides up over the dark garage
+        efT: show(2.6, 1.0), efB: show(2.85, 1.0), c5: show(3.1),
+        efLine: { scaleX: 1, ...T(2.8, 1.2, "power2.inOut") },
+        efTk1: { autoAlpha: 1, scaleY: 1, ...T(3.3, 0.45, "power2.out") }, efTk2: { autoAlpha: 1, scaleY: 1, ...T(3.7, 0.45, "power2.out") },
+        efP1: show(3.4), efP2: show(3.8) },
+      fx(tl, t0) { tl.to(gchs, { autoAlpha: 0, y: 200, duration: 1.5, ease: "power1.inOut" }, t0 + 0.2); } },
     { name: "June 2025", auto: true, hold: 0.8, to: {
         bJ1: { autoAlpha: 1, scale: 1, ...T(0, 0.6, "back.out(1.5)") },
         bJ2: { autoAlpha: 1, ...T(2.1, 0.45, "power1.inOut") } },
@@ -1176,7 +1213,7 @@ Scales: Time, Categorical</p>
   }
   function tick(now) {
     const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
-    if (frozen) { const tf = master.time(); drawWave(playingEp > 0 && !audio.paused && tf > STEPS[iZoom].end - 0.4 && tf < labels[iFolder]); requestAnimationFrame(tick); return; }
+    if (frozen) { podFrame(); requestAnimationFrame(tick); return; }
     if (play) {
       cur += play.dir * dt * play.speed;
       if (play.dir > 0 ? cur >= play.to : cur <= play.to) {
@@ -1197,11 +1234,39 @@ Scales: Time, Categorical</p>
       }
     }
     if (Math.abs(master.time() - cur) > 1e-7) master.time(cur);
-    const tw = master.time();
-    drawWave(playingEp > 0 && !audio.paused && tw > STEPS[iZoom].end - 0.4 && tw < labels[iFolder]);
+    podFrame();
+    drawRail();
     requestAnimationFrame(tick);
   }
   addEventListener("resize", () => { const tm = cur; sizeSpacer(); if (!locked) window.scrollTo(0, timeToScroll(tm)); });
+
+  /* ---------- the rail and back to top: both move straight to a moment, without replaying what lies between ---------- */
+  function seekTo(tm) {
+    tm = Math.max(0, Math.min(DUR, tm));
+    play = null; locked = false; clearTimeout(unlockTimer); frozen = false;
+    window.scrollTo(0, timeToScroll(tm)); cur = tm; master.time(tm);
+  }
+  const rail = $("rail"), railThumb = $("railThumb"), toTop = $("toTop");
+  let lastRail = -1;
+  function drawRail() {
+    const p = cur / DUR;
+    if (Math.abs(p - lastRail) < 1e-4) return; lastRail = p;
+    const h = rail.clientHeight, th = railThumb.offsetHeight;
+    railThumb.style.transform = `translateY(${(h - th) * p}px)`;
+    toTop.classList.toggle("on", p > 0.05);
+  }
+  let railDrag = false;
+  const railSeek = e => { const r = rail.getBoundingClientRect(), th = railThumb.offsetHeight; seekTo(((e.clientY - r.top - th / 2) / (r.height - th)) * DUR); };
+  rail.addEventListener("pointerdown", e => { railDrag = true; rail.classList.add("drag"); rail.setPointerCapture(e.pointerId); railSeek(e); });
+  rail.addEventListener("pointermove", e => { if (railDrag) railSeek(e); });
+  const railUp = () => { railDrag = false; rail.classList.remove("drag"); };
+  rail.addEventListener("pointerup", railUp); rail.addEventListener("pointercancel", railUp);
+  toTop.addEventListener("click", () => {
+    gsap.to(stage, { opacity: 0, duration: 0.35, ease: "power1.in", onComplete: () => {
+      seekTo(0); heldEp = 0;
+      gsap.to(stage, { opacity: 1, duration: 0.6, ease: "power1.out", delay: 0.1 });
+    } });
+  });
 
   /* ---------- sound: podcast episodes follow the player; the lamp clicks and hums ---------- */
   const audio = new Audio(); audio.preload = "none";
@@ -1235,10 +1300,11 @@ Scales: Time, Categorical</p>
     playingEp = -1; syncAudio(soundOn ? epAt(master.time()) : 0);
   });
 
-  /* ---------- the podcast's waveform moves with the sound ---------- */
-  const wave = $("wave"), wctx = wave.getContext("2d");
-  const WB = [[9.0,12],[16.5,23],[23.5,37],[31.0,17],[38.0,31],[45.5,55],[53.0,23],[60.0,41],[67.5,16],[74.5,14],[82.0,28],[89.0,47],[96.5,21],[104.0,37],[111.0,61],[118.5,35],[125.5,20],[133.0,11],[140.0,30],[147.5,46],[155.0,23],[162.0,14],[169.0,25],[176.5,45],[184.0,17],[191.0,29],[198.0,21],[206.0,9],[213.0,13],[220.0,17],[228.0,25],[235.0,13],[242.0,11],[249.5,23],[257.0,12],[264.0,7],[271.0,13],[279.0,11],[286.0,7],[293.0,6]];   // [x in the canvas, resting height] for each bar, read off the player art
-  const wLevel = WB.map(() => 0);
+  /* ---------- the player screen: waveform, progress and status are drawn live ---------- */
+  const wave = $("wave"), wctx = wave.getContext("2d"), podEl = $("pod"), playBtn = $("playBtn"), podStatus = $("podStatus");
+  // [x, height] of each bar, from the player in Figma; the canvas starts at (40, 212) on the player
+  const WB = [[47,11],[55,23],[62,37],[69,16],[76,30],[84,54],[91,23],[98,40],[106,15],[113,13],[120,27],[127,46],[135,20],[142,36],[149,61],[157,34],[164,19],[171,10],[178,29],[186,45],[193,23],[200,13],[208,24],[215,44],[222,17],[229,28],[237,21],[244,9],[251,12],[259,17],[266,25],[273,13],[280,10],[288,22],[295,11],[302,7],[310,13],[317,10],[324,7],[331,6]].map(([x, h]) => [x - 40 + 2, h]);
+  const wLevel = WB.map(() => 1);
   let analyser = null, fbuf = null;
   function hookAnalyser() {
     if (analyser || !actx) return;
@@ -1249,21 +1315,48 @@ Scales: Time, Categorical</p>
       fbuf = new Uint8Array(analyser.frequencyBinCount);
     } catch (e) { analyser = null; }
   }
-  const binOf = WB.map((_, i) => 3 + Math.round(Math.pow(((i * 7) % WB.length) / WB.length, 1.6) * 150));   // spread bars over the voice range, shuffled so neighbours differ
-  function drawWave(on) {
-    wave.classList.toggle("on", on);
-    if (!on) return;
-    if (analyser) analyser.getByteFrequencyData(fbuf);
+  const binOf = WB.map((_, i) => 3 + Math.round(Math.pow(((i * 7) % WB.length) / WB.length, 1.6) * 150));   // spread over the voice range, shuffled so neighbours differ
+  const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  let lastWaveKey = "";
+  function drawWave(ep) {
+    const live = playingEp > 0 && playingEp === ep && !audio.paused;
+    playBtn.classList.toggle("playing", live);
+    playBtn.setAttribute("aria-label", live ? "Pause" : "Play");
+    const st = live ? "●  PLAYING" : "●  PAUSED";
+    if (podStatus.textContent !== st) podStatus.textContent = st;
+    // progress: the real position once this episode's audio is loaded, the design's 0:09 of 0:18 before that
+    const mine = ep && audio.src.endsWith(`podcast-${ep}.mp3`) && audio.duration > 0;
+    const dur = mine ? audio.duration : 18, now = mine ? audio.currentTime : 9, prog = Math.min(1, now / dur);
+    if (live && analyser) analyser.getByteFrequencyData(fbuf);
+    const key = live ? "" : `${ep}|${prog.toFixed(3)}`;
+    if (key && key === lastWaveKey && wLevel.every(v => Math.abs(v - 1) < 0.01)) return;   // nothing moving: skip the redraw
+    lastWaveKey = key;
     wctx.setTransform(2, 0, 0, 2, 0, 0);
-    wctx.fillStyle = "#aabec0"; wctx.fillRect(0, 0, 302, 80);
+    wctx.fillStyle = "#d8e8f5"; wctx.fillRect(0, 0, 312, 150);
+    const split = Math.round(prog * WB.length);
     WB.forEach(([x, h0], i) => {
-      const v = fbuf ? fbuf[binOf[i]] / 255 : 0;
-      wLevel[i] += ((0.32 + 1.5 * Math.pow(v, 0.9)) - wLevel[i]) * 0.38;
-      const h = Math.min(74, Math.max(4, h0 * wLevel[i]));
-      wctx.fillStyle = i < 24 ? "#353c3e" : "#8a9496";
-      const w = 3, r = 1.5, y = 40 - h / 2;
-      wctx.beginPath(); wctx.roundRect ? wctx.roundRect(x - w / 2, y, w, h, r) : wctx.rect(x - w / 2, y, w, h); wctx.fill();
+      const v = live && fbuf ? fbuf[binOf[i]] / 255 : null;
+      const target = v === null ? 1 : 0.3 + 1.45 * Math.pow(v, 0.9);
+      wLevel[i] += (target - wLevel[i]) * 0.38;
+      const h = Math.min(76, Math.max(3, h0 * wLevel[i]));
+      wctx.fillStyle = i < split ? "#373737" : "#808080";
+      wctx.fillRect(x - 2, 40 - h / 2, 4, h);
     });
+    // timeline, scrubber and times
+    const tx = 6, tw = 299, ty = 113;
+    wctx.fillStyle = "#a2a2a2"; wctx.fillRect(tx, ty, tw, 5);
+    wctx.fillStyle = "#373737"; wctx.fillRect(tx, ty, tw * prog, 5);
+    wctx.beginPath(); wctx.arc(tx + tw * prog, ty + 2.5, 7, 0, Math.PI * 2); wctx.fill();
+    wctx.fillStyle = "#293b3f"; wctx.font = '700 13.24px "Public Sans"'; wctx.textBaseline = "top";
+    wctx.textAlign = "left"; wctx.fillText(mmss(now), tx, 130);
+    wctx.textAlign = "right"; wctx.fillText(mmss(dur), 308, 130);
+  }
+  function podFrame() {
+    const tm = master.time();
+    if (tm < labels[iDesk] || tm > labels[iFolder] + 1.2) return;   // the player is not on screen
+    const ep = epAt(tm);
+    podEl.classList.toggle("live", ep > 0);
+    drawWave(ep || 1);
   }
   function lampSound() {
     if (!soundOn || !actx || actx.state !== "running") return;
