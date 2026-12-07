@@ -242,22 +242,22 @@
   #dB1 { left: 230.3px; top: 427.7px; } #dB2 { left: 230.2px; top: 341.6px; }
   .caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 1px; vertical-align: -0.16em; background: currentColor; animation: blink .8s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
-  #snd { position: fixed; right: 22px; bottom: 20px; width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  #snd { position: fixed; right: 22px; bottom: 20px; width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
          display: grid; place-items: center; color: #fff; background: rgba(16,22,32,.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
          transition: background-color .25s ease, opacity .25s ease; z-index: 5; }
   #snd:hover { background: rgba(16,22,32,.62); }
   #snd:focus-visible { outline: 3px solid #76bbff; outline-offset: 3px; }
   #snd .x { display: none; }
   /* story progress: a slim rail on the right edge; drag or click it to move through the story */
-  #rail { position: fixed; right: 10px; top: 24px; bottom: 84px; width: 14px; z-index: 5; cursor: pointer; touch-action: none; }
+  #rail { position: fixed; right: 10px; top: 24px; bottom: 70px; width: 14px; z-index: 5; cursor: pointer; touch-action: none; }
   #rail::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: rgba(128,128,128,.32); transition: width .2s ease, left .2s ease; }
   #railThumb { position: absolute; left: 5px; top: 0; width: 4px; height: 56px; border-radius: 2px; background: #fff; mix-blend-mode: difference;
                transition: width .2s ease, left .2s ease; }
   #rail:hover::before, #rail.drag::before { left: 3px; width: 8px; border-radius: 4px; }
   #rail:hover #railThumb, #rail.drag #railThumb { left: 3px; width: 8px; border-radius: 4px; }
-  #toTop { position: fixed; right: 76px; bottom: 20px; height: 44px; padding: 0 18px 0 16px; border-radius: 22px; border: 0; cursor: pointer; z-index: 5;
-           display: flex; align-items: center; gap: 8px; color: #fff; background: rgba(16,22,32,.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-           font: 600 15px/1 "Public Sans", sans-serif; opacity: 0; visibility: hidden; transform: translateY(8px);
+  #toTop { position: fixed; right: 66px; bottom: 20px; height: 34px; padding: 0 14px 0 12px; border-radius: 17px; border: 0; cursor: pointer; z-index: 5;
+           display: flex; align-items: center; gap: 6px; color: #fff; background: rgba(16,22,32,.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+           font: 600 12px/1 "Public Sans", sans-serif; opacity: 0; visibility: hidden; transform: translateY(8px);
            transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s, background-color .25s ease; }
   #toTop.on { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .35s ease, visibility 0s, background-color .25s ease; }
   #toTop:hover { background: rgba(16,22,32,.62); }
@@ -571,9 +571,9 @@ Scales: Time, Categorical</p>
 </div>
 <div id="spacer"></div>
 <div id="rail" aria-hidden="true"><div id="railThumb"></div></div>
-<button id="toTop" type="button" aria-label="Back to top"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 15V2M1.5 7.5L7 2l5.5 5.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back to top</span></button>
+<button id="toTop" type="button" aria-label="Back to top"><svg width="11" height="13" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 15V2M1.5 7.5L7 2l5.5 5.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back to top</span></button>
 <button id="snd" type="button" aria-label="Sound on" aria-pressed="true">
-  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.6L12.5 5v14l-4.9-4.5H4z" fill="currentColor"/><path class="w1" d="M15.6 9.2a4 4 0 0 1 0 5.6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path class="w2" d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path class="x" d="M16 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.6L12.5 5v14l-4.9-4.5H4z" fill="currentColor"/><path class="w1" d="M15.6 9.2a4 4 0 0 1 0 5.6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path class="w2" d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path class="x" d="M16 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
 </button>
 
 <script src="vendor/gsap.min.js"></script>
