@@ -178,6 +178,8 @@
   #tlAxisG { width: 1920px; height: 1080px; }
   #tlAxis { left: 503px; top: 544px; width: 800px; height: 4px; background: #141416; transform-origin: 0 50%; }
   .tick { top: 536px; width: 4px; height: 20px; background: #141416; }
+  #tlMask, #tlFut { left: 813px; top: 530px; width: 490px; height: 32px; }
+  #tlMask { background: #fff; }
   #tlNow { left: 791px; top: 524px; width: 44px; height: 44px; }   /* centred on a notch */
   #tlNow i { position: absolute; inset: 0; border-radius: 50%; background: rgba(255,196,0,.3); }
   #tlNow i + i { inset: 12px; background: #ffc400; }
@@ -195,8 +197,14 @@
   #caArrow { left: 970px; top: 526px; }
   #dScene { width: 1920px; height: 1080px; }
   #dBg { left: -1600px; top: -1000px; width: 5120px; height: 3000px;
-         background: linear-gradient(#fff 0, #fff 1464px, #101620 2026px, #101620 100%); }
-  #dRoad { left: 832px; top: 436px; width: 255px; height: 1500px; background: linear-gradient(#fff 0, #fff 14%, #c9cacd 52%, #1e2229 100%); }
+         background: linear-gradient(#fff 0, #fff 1600px, #101620 2080px, #101620 100%); }
+  /* the night road from Figma: it surfaces through the white, runs the full height in the garage, then shrinks to a stub above the lot */
+  #dRoad { --a: 690px; --cut: 4000px; left: 1231px; top: -40px; width: 212px; height: 2700px; background: #2d3035;
+           -webkit-mask-image: linear-gradient(transparent var(--a), #000 calc(var(--a) + 450px), #000 calc(var(--cut) - 185px), transparent var(--cut));
+                   mask-image: linear-gradient(transparent var(--a), #000 calc(var(--a) + 450px), #000 calc(var(--cut) - 185px), transparent var(--cut)); }
+  #dRoad::after { content: ""; position: absolute; left: 102px; top: 0; width: 8px; height: 100%;
+                  background: repeating-linear-gradient(rgba(246,241,228,.4) 0 49px, transparent 49px 91px); }
+  #dT em { font-style: normal; color: #0065aa; }
   #dT { left: 450px; top: 229px; width: 1021px; text-align: center; font-size: 64px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; color: #101620; }
   .rcar { width: 143px; height: 305px; }
   #lot { width: 1920px; height: 1080px; }
@@ -427,7 +435,7 @@ Scales: Categorical, Percent</p>
   <p id="cap2" class="t cap">Coordinate system: Cartesian
 LATCH (Type of Data): Category, Hierarchy
 Scales: Categorical, Percent</p>
-  <p id="w2p" class="t wB">As of Q2 2024, approximately 63.8% of charging station records were updated daily through APIs provided by charging network operators.<br />Potentially, there could be a correlation between data collection methods and data quality and/or accuracy.</p>
+  <p id="w2p" class="t wB">As of Q2 2024, approximately 63.8% of charging station records were updated daily through APIs provided by charging network operators.<br /><br />Potentially, there could be a correlation between data collection methods and data quality and/or accuracy.</p>
   <p id="w3p" class="t wB">Secondary sources such as Chargepoint and Tesla have their own data of charging stations, and they are transferred directly to AFDC’s database. In other words, AFDC is drawing most of their information from other companies:</p>
   <div id="logos" class="l" style="width:0;height:0">
     <div class="lg" data-n="0" style="left:189px;top:597px;width:169px;height:59px"><img src="assets/v3/logo-cp.webp" width="137" height="27" alt="ChargePoint" /></div>
@@ -455,8 +463,11 @@ Scales: Categorical, Percent</p>
   <!-- 6 · Reality 1: the omitted chargers -->
   <div id="tlAxisG" class="l">
     <div id="tlAxis" class="l"></div>
-    <svg id="tlDots" class="l" style="left:1303px;top:536px" width="110" height="20" aria-hidden="true"><path d="M3 10H92" stroke="#141416" stroke-width="3" stroke-dasharray="4 8"/><path d="M97 5l9 5-9 5z" fill="#8c877e"/></svg>
+    <svg id="tlDots" class="l" style="left:1303px;top:536px" width="110" height="20" aria-hidden="true"><path d="M3 10H92" stroke="#c9c9c9" stroke-width="3" stroke-dasharray="4 8"/><path d="M97 5l9 5-9 5z" fill="#a8a8a8"/></svg>
     <div class="l tick tk" style="left:601px"></div><div class="l tick tk" style="left:811px"></div><div class="l tick tk" style="left:1021px"></div><div class="l tick tk" style="left:1231px"></div>
+    <!-- the future, to the right of Now, is drawn grey and dotted; it gives way to the solid line as Now moves on -->
+    <div id="tlMask" class="l"></div>
+    <svg id="tlFut" class="l" width="490" height="32" aria-hidden="true"><path d="M2 16H490" stroke="#c9c9c9" stroke-width="3" stroke-dasharray="4 8"/><rect x="206" y="6" width="4" height="20" fill="#c9c9c9"/><rect x="416" y="6" width="4" height="20" fill="#c9c9c9"/></svg>
     <div id="tlNow" class="l"><i></i><i></i><span>Now</span></div>
     <span id="tlTime">Time</span>
   </div>
@@ -490,7 +501,7 @@ Scales: Time, Linear, Categorical</p>
   <div id="dScene" class="l">
     <div id="dBg" class="l"></div>
     <div id="dRoad" class="l"></div>
-    <h2 id="dT" class="t">Let’s now investigate Pittsburgh’s First Avenue Garage, a charging station listed in AFDC’s data.</h2>
+    <h2 id="dT" class="t">Let’s now investigate Pittsburgh’s <em>First Avenue Garage</em>, a charging station listed in AFDC’s data.</h2>
   </div>
   <div id="lot" class="l">
     <svg class="l" width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true" style="font-family:'Public Sans',sans-serif"><defs><linearGradient id="lotTop" x1="0" x2="1"><stop offset="0" stop-color="#92c8ff"/><stop offset=".9" stop-color="#92c8ff"/><stop offset="1" stop-color="#92c8ff" stop-opacity="0"/></linearGradient></defs><rect x="816" y="326" width="1072" height="4" fill="url(#lotTop)"/><rect x="816" y="328" width="5" height="184" fill="#92c8ff"/><rect x="917" y="328" width="5" height="184" fill="#92c8ff"/><rect x="1018" y="328" width="5" height="184" fill="#92c8ff"/><rect x="1119" y="328" width="5" height="184" fill="#92c8ff"/><rect x="1220" y="328" width="5" height="184" fill="#92c8ff"/><rect x="1321" y="328" width="5" height="184" fill="#92c8ff"/><rect x="1422" y="328" width="5" height="184" fill="#92c8ff"/><rect x="1522" y="328" width="5" height="184" fill="#92c8ff"/><rect x="1623" y="328" width="5" height="184" fill="#92c8ff"/><rect x="1724" y="328" width="5" height="184" fill="#92c8ff"/><text x="869" y="422" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="970" y="422" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1071" y="422" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1172" y="422" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1274" y="422" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1375" y="422" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1476" y="422" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1577" y="422" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1678" y="422" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1779" y="422" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><rect x="816" y="610" width="1072" height="4" fill="url(#lotTop)"/><rect x="816" y="612" width="5" height="184" fill="#92c8ff"/><rect x="917" y="612" width="5" height="184" fill="#92c8ff"/><rect x="1018" y="612" width="5" height="184" fill="#92c8ff"/><rect x="1119" y="612" width="5" height="184" fill="#92c8ff"/><rect x="1220" y="612" width="5" height="184" fill="#92c8ff"/><rect x="1321" y="612" width="5" height="184" fill="#92c8ff"/><rect x="1422" y="612" width="5" height="184" fill="#92c8ff"/><rect x="1522" y="612" width="5" height="184" fill="#92c8ff"/><rect x="1623" y="612" width="5" height="184" fill="#92c8ff"/><rect x="1724" y="612" width="5" height="184" fill="#92c8ff"/><text x="869" y="706" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="970" y="706" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1071" y="706" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1172" y="706" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1274" y="706" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1375" y="706" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1476" y="706" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1577" y="706" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1678" y="706" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1779" y="706" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><rect x="816" y="894" width="1072" height="4" fill="url(#lotTop)"/><rect x="816" y="896" width="5" height="184" fill="#92c8ff"/><rect x="917" y="896" width="5" height="184" fill="#92c8ff"/><rect x="1018" y="896" width="5" height="184" fill="#92c8ff"/><rect x="1119" y="896" width="5" height="184" fill="#92c8ff"/><rect x="1220" y="896" width="5" height="184" fill="#92c8ff"/><rect x="1321" y="896" width="5" height="184" fill="#92c8ff"/><rect x="1422" y="896" width="5" height="184" fill="#92c8ff"/><rect x="1522" y="896" width="5" height="184" fill="#92c8ff"/><rect x="1623" y="896" width="5" height="184" fill="#92c8ff"/><rect x="1724" y="896" width="5" height="184" fill="#92c8ff"/><text x="869" y="990" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="970" y="990" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1071" y="990" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1172" y="990" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1274" y="990" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1375" y="990" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1476" y="990" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1577" y="990" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1678" y="990" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text><text x="1779" y="990" text-anchor="middle" font-size="30" font-weight="600" fill="#92c8ff">P</text></svg>
@@ -499,7 +510,7 @@ Scales: Time, Linear, Categorical</p>
   <div id="lotGlow" class="l"><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1149px;top:258px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1250px;top:258px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1350px;top:258px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1450px;top:258px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1552px;top:258px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:848px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:948px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1049px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1149px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1250px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1350px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1450px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1552px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1652px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1753px;top:542px" /></div>
   <img id="beamS" class="l" src="assets/v3/beam-s.webp" width="399" height="136" alt="" style="left:1145px;top:162px" />
   <img id="beamL" class="l" src="assets/v3/beam-l.webp" width="1660" height="747" alt="" style="left:511px;top:174px" />
-  <img id="rCar" class="l rcar" src="assets/v3/car-top.webp" alt="A car seen from above" style="left:889px;top:608px" />
+  <img id="rCar" class="l rcar" src="assets/v3/car-top.webp" alt="A car seen from above" style="left:1266px;top:608px" />
   <img id="shot" class="l" src="assets/v3/afdc-shot.webp" width="957" height="312" alt="AFDC’s About page: the AFDC is reviewed annually by subject matter experts consulting with industry leaders" />
   <div id="road3" class="l"></div>
   <div id="garage" class="l"></div>
@@ -545,7 +556,7 @@ Scales: Time, Categorical</p>
     <path id="arRh" d="M1688 315V545L1860 430Z" fill="#141416" />
   </svg>
   <p id="alD" class="t alab" style="left:1184px;top:187px;width:106px">WHAT THE DATA SAYS</p>
-  <p id="alR" class="t alab" style="left:1513px;top:421px;width:176px">WHAT DRIVERS FIND</p>
+  <p id="alR" class="t alab" style="left:1513px;top:421px;white-space:nowrap;text-align:left;letter-spacing:0">WHAT DRIVERS FIND</p>
   <img id="eCar" class="l" src="assets/v3/car-top.webp" alt="A car taking the turn toward what drivers find" style="left:1252.7px;top:889px" />
   <h2 id="xT" class="t">Accurate Data Shapes Where Chargers Get Built.</h2>
   <p id="xS" class="t">Better Data, Better Decisions.</p>
@@ -790,10 +801,10 @@ Scales: Time, Categorical</p>
     pl1: { autoAlpha: 0, scale: 0, rotation: -90, transformOrigin: "50% 50%" }, pl2: { autoAlpha: 0, scale: 0, rotation: -90, transformOrigin: "50% 50%" }, pl3: { autoAlpha: 0, scale: 0, rotation: -90, transformOrigin: "50% 50%" },
     wT: HID, w1h: HID, mr1: HID, mr2: HID, mr3: HID, cap1: HID, cap2: HID, cT1: HID, cT2: HID, pA: HID, pC: HID, pM: HID,
     w2p: HID, w3p: HID, bx1: { ...HID, scale: .94 }, bx2: { ...HID, scale: .94 }, bx3: { ...HID, scale: .94 },
-    tlAxisG: { autoAlpha: 0, x: 0, y: 0 }, tlAxis: { scaleX: 0 }, tlNow: { autoAlpha: 0, x: 0 }, tlTxt: HID, tlLeg: HID, ghLeg: OFF,
+    tlAxisG: { autoAlpha: 0, x: 0, y: 0 }, tlAxis: { scaleX: 0 }, tlMask: { clipPath: "inset(0px 0px 0px 0px)" }, tlFut: { clipPath: "inset(0px 490px 0px 0px)" }, tlNow: { autoAlpha: 0, x: 0 }, tlTxt: HID, tlLeg: HID, ghLeg: OFF,
     caArrow: { autoAlpha: 0, x: -14 }, caCard: { autoAlpha: 0, y: 40 }, caChart: { autoAlpha: 0, y: 40, clipPath: "inset(0% 100% 0% 0%)" },
     r1T: HID, r1S1: HID, r1B1: HID, r1S2: HID, r1B2: HID, r1S3: HID, r1B3: HID, c31: HID, c32: HID, c33: HID,
-    dScene: { autoAlpha: 0, y: 640 }, dT: HID, rCar: { autoAlpha: 0, x: 0, y: 640 },
+    dScene: { autoAlpha: 0, y: 640 }, dRoad: { "--a": "690px", "--cut": "4000px" }, dT: HID, rCar: { autoAlpha: 0, x: 0, y: 900 },
     lot: { autoAlpha: 0, y: 720 }, lotGlow: OFF, beamS: { autoAlpha: 0, scale: 0.6, transformOrigin: "50% 0%" }, beamL: { autoAlpha: 0, scale: 0.35, transformOrigin: "50% 0%" },
     shot: { autoAlpha: 0, y: 40, scale: 0.98 },
     road3: OFF, garage: { autoAlpha: 0, y: 60 }, barrier: OFF, beamG: { autoAlpha: 0, scale: 0.6, transformOrigin: "50% 0%" }, aCar: { autoAlpha: 0, y: -340 },
@@ -854,7 +865,7 @@ Scales: Time, Categorical</p>
         tl.to("#desk", { autoAlpha: 0, duration: 0.6, ease: "none" }, t0 + 1.35);
       } },
     { name: "episode 2", hold: 1.2, to: {
-        e1a: out(), e1b: out(0.05),
+        e1a: out(), e1b: out(0.05), podBub: { autoAlpha: 0, ...T(0, 0.3) },
         ipod1: { autoAlpha: 0, ...T(0.3, 0.5, "none") }, ipod2: { autoAlpha: 1, ...T(0.3, 0.5, "none") },
         e2a: show(0.7), e2b: show(0.9) } },
     { name: "episode 3", hold: 1.2, to: {
@@ -862,7 +873,7 @@ Scales: Time, Categorical</p>
         ipod2: { autoAlpha: 0, ...T(0.3, 0.5, "none") }, ipod3: { autoAlpha: 1, ...T(0.3, 0.5, "none") },
         e3a: show(0.7), e3b: show(0.9) } },
     { name: "the folder", hold: 0.6, to: {
-        e3a: out(), e3b: out(0.05), podBub: { autoAlpha: 0, ...T(0, 0.2) },
+        e3a: out(), e3b: out(0.05),
         pod: { autoAlpha: 0, x: -420, ...T(0, 1.0, "power2.in") },
         spot: { autoAlpha: 0, x: -60, ...T(0.8, 0.8) },
         folderCam: { autoAlpha: 1, ...T(0.7, 0.3) },
@@ -887,13 +898,15 @@ Scales: Time, Categorical</p>
         p2: { ...OUT, ...T(0.5, 0.9, "power1.in") },
         p3a: show(1.5, 1.0) } },
     // same page, same spot: the old words are erased and the new ones typed in, on one scroll
+    { name: "a goal set in 2023", hold: 1.2, to: { p3b: show(0.3) } },
     { name: "160,000 ports", auto: true, hold: 1.6, to: {
-        p3b: show(0.4),
+        p3a: out(0),
+        p3b: { y: -118, ...T(0.2, 0.9, "power2.inOut") },
         TY: { e: 1, ...T(0.1, 0.4, "none") } },
       fx(tl, t0) { tl.to(TY, { t: 1, duration: 1.25, ease: "none" }, t0 + 0.6); } },
     /* ---------- part 2 · where AFDC's data comes from ---------- */
     { name: "from pages to records", hold: 1.2, to: {
-        p3a: out(), p3b: out(0.05),
+        p3b: { ...OUT, y: -132, ...T(0.05, 0.6, "power2.in") },
         docEO: { autoAlpha: 0.07, ...T(0.15, 1.1, "power1.inOut") },
         bg: { backgroundColor: "#ffffff", ...T(0.2, 1.0) },
         gline: { scaleX: 1, ...T(0.7, 0.9, "power3.inOut") },
@@ -954,6 +967,7 @@ Scales: Time, Categorical</p>
     { name: "year after year", hold: 1.2, to: {
         wT: out(), w3p: out(0.05), cap2: out(0.05), cT2: out(0.05), pM: out(0.1), bx3: out(0.1),
         tlAxisG: { autoAlpha: 1, ...T(0.5, 0.3) }, tlAxis: { scaleX: 1, ...T(0.55, 1.1, "power2.inOut") },
+        tlFut: { clipPath: "inset(0px 0px 0px 0px)", ...T(0.95, 0.75, "power1.out") },
         tlNow: { autoAlpha: 1, ...T(1.3, 0.5) }, tlTxt: show(1.0) },
       fx(tl, t0) {
         tl.to(lgs, { ...OUT, duration: 0.5, ease: "power2.in", stagger: 0.03 }, t0);
@@ -963,9 +977,11 @@ Scales: Time, Categorical</p>
         tl.to(["#tlDots", "#tlTime"], { autoAlpha: 1, duration: 0.4, ease: "none" }, t0 + 1.6);
         tl.to(tlcs.slice(0, 3), { autoAlpha: 1, y: 0, duration: 0.6, ease: "back.out(1.6)", stagger: 0.14 }, t0 + 1.4);
       } },
-    { name: "more every year", hold: 1.0, to: { tlNow: { x: 210, ...T(0, 1.0, "power2.inOut") } },
+    { name: "more every year", hold: 1.0, to: { tlNow: { x: 210, ...T(0, 1.0, "power2.inOut") },
+        tlMask: { clipPath: "inset(0px 0px 0px 210px)", ...T(0, 1.0, "power2.inOut") }, tlFut: { clipPath: "inset(0px 0px 0px 210px)", ...T(0, 1.0, "power2.inOut") } },
       fx(tl, t0) { tl.to(tlcs.slice(3, 7), { autoAlpha: 1, y: 0, duration: 0.6, ease: "back.out(1.6)", stagger: 0.12 }, t0 + 0.25); } },
-    { name: "and more", hold: 1.2, to: { tlNow: { x: 420, ...T(0, 1.0, "power2.inOut") } },
+    { name: "and more", hold: 1.2, to: { tlNow: { x: 420, ...T(0, 1.0, "power2.inOut") },
+        tlMask: { clipPath: "inset(0px 0px 0px 420px)", ...T(0, 1.0, "power2.inOut") }, tlFut: { clipPath: "inset(0px 0px 0px 420px)", ...T(0, 1.0, "power2.inOut") } },
       fx(tl, t0) { tl.to(tlcs.slice(7), { autoAlpha: 1, y: 0, duration: 0.6, ease: "back.out(1.6)", stagger: 0.1 }, t0 + 0.25); } },
     { name: "chargers keep adding up later", hold: 1.6, to: {
         tlTxt: out(0, 0.5),
@@ -1002,18 +1018,19 @@ Scales: Time, Categorical</p>
         r1T: out(), r1S3: out(0.05), r1B3: out(0.05), c33: out(0.05),
         caArrow: { autoAlpha: 0, ...T(0, 0.4) }, caCard: { autoAlpha: 0, y: -30, ...T(0.05, 0.6, "power2.in") }, caChart: { autoAlpha: 0, y: -30, ...T(0.05, 0.6, "power2.in") },
         dScene: { autoAlpha: 1, y: 0, ...T(0.4, 1.7, "power2.out") }, dT: show(1.3),
-        rCar: { autoAlpha: 1, y: 0, ...T(0.4, 1.7, "power2.out") } },
+        rCar: { autoAlpha: 1, y: 560, ...T(0.4, 1.7, "power2.out") } },
       fx(tl, t0) { tl.to(caEls.map(c => c.r), { opacity: 0, duration: 0.4, ease: "none" }, t0); } },
     { name: "into the garage", hold: 0.6, to: {
-        dScene: { y: -778, ...T(0, 2.0, "power2.inOut") }, rCar: { y: -778, ...T(0, 2.0, "power2.inOut") },
-        bg: { backgroundColor: "#101620", ...T(1.7, 0.3) } } },
+        dScene: { y: -778, ...T(0, 2.0, "power2.inOut") }, dRoad: { "--a": "-600px", ...T(0, 2.0, "power2.inOut") }, rCar: { y: -703, ...T(0, 2.0, "power2.inOut") },
+        dBg: { autoAlpha: 0, ...T(0.5, 1.4) },
+        bg: { backgroundColor: "#101620", ...T(0, 0.05) } } },
     { name: "on paper: 30 ports", hold: 1.4, to: {
-        dScene: { autoAlpha: 0, ...T(0.3, 0.9) },
+        dRoad: { "--cut": "963px", ...T(0, 1.6, "power2.inOut") },
         lot: { autoAlpha: 1, y: 0, ...T(0, 1.8, "power2.out") },
-        rCar: { x: 380, ...T(0.2, 1.6, "power2.inOut") },
+        rCar: { y: -709, ...T(0.1, 1.5, "power2.inOut") },
         r2T: show(1.0), r2S1: show(1.2), r2B1: show(1.4), c4: show(1.6) } },
     { name: "headlights on in the garage", hold: 1.0, to: {
-        rCar: { y: -709, ...T(0, 1.0, "power2.inOut") },
+        dScene: { autoAlpha: 0, ...T(0, 0.8) },
         beamS: { scale: 1, ...T(0.9, 0.4, "power2.out") } },
       fx(tl, t0) { tl.fromTo("#beamS", { autoAlpha: 0 }, { keyframes: [ { autoAlpha: 0.6, duration: 0.05 }, { autoAlpha: 0.15, duration: 0.07 }, { autoAlpha: 1, duration: 0.2 } ], ease: "none" }, t0 + 0.9); } },
     { name: "in reality: 15 ports", auto: true, hold: 1.4, to: {
@@ -1375,6 +1392,7 @@ Scales: Time, Categorical</p>
     if (tm < labels[iDesk] || tm > labels[iFolder] + 1.2) return;   // the player is not on screen
     const ep = epAt(tm);
     podEl.classList.toggle("live", ep > 0);
+    $("nextBub").style.visibility = ep === 1 ? "" : "hidden";   // only the first episode carries the bubble, as in Figma
     drawWave(ep || 1);
   }
   function lampSound() {
