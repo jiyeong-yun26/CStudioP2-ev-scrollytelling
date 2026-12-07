@@ -103,6 +103,8 @@
   #qL { left: 100px; top: 134px; width: 853px; }
   #qC { left: 533px; top: 465px; width: 853px; text-align: center; visibility: hidden; pointer-events: none; }
   #carS { left: 445.5px; top: 431px; width: 1028px; height: 341.5px; }
+  #carS img { position: absolute; left: 0; top: 0; width: 1028px; height: 341.5px; }
+  #carS .whl { top: 179.5px; width: 146px; height: 146px; will-change: transform; }
   #chgSvg, #waffle { width: 1920px; height: 1080px; overflow: visible; pointer-events: none; }
   .lg, .pill, .mrow { pointer-events: none; }
   #stage.hm .pill, #stage.hm .mrow { pointer-events: auto; }
@@ -419,7 +421,11 @@
       </g>
     </g>
   </svg>
-  <img id="carS" class="l" src="assets/v3/car-side.webp" width="1028" height="342" alt="An electric car seen from the side" />
+  <div id="carS" class="l" role="img" aria-label="An electric car seen from the side">
+    <img src="assets/v3/car-side.webp" width="1028" height="342" alt="" />
+    <img class="whl" src="assets/v3/wheel.webp" width="146" height="146" alt="" style="left:115px" />
+    <img class="whl" src="assets/v3/wheel.webp" width="146" height="146" alt="" style="left:729.5px" />
+  </div>
   <img id="pl1" class="l plus" src="assets/afdc/plus.svg" alt="" />
   <img id="pl2" class="l plus" src="assets/afdc/plus.svg" alt="" />
   <img id="pl3" class="l plus" src="assets/afdc/plus.svg" alt="" />
@@ -1234,7 +1240,7 @@ Scales: Time, Categorical</p>
   }
   function tick(now) {
     const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
-    if (frozen) { podFrame(); requestAnimationFrame(tick); return; }
+    if (frozen) { podFrame(); wheelFrame(); requestAnimationFrame(tick); return; }
     if (play) {
       cur += play.dir * dt * play.speed;
       if (play.dir > 0 ? cur >= play.to : cur <= play.to) {
@@ -1256,6 +1262,7 @@ Scales: Time, Categorical</p>
     }
     if (Math.abs(master.time() - cur) > 1e-7) master.time(cur);
     podFrame();
+    wheelFrame();
     drawRail();
     hintFrame(cur);
     requestAnimationFrame(tick);
@@ -1386,6 +1393,15 @@ Scales: Time, Categorical</p>
     wctx.fillStyle = "#293b3f"; wctx.font = '700 13.24px "Public Sans"'; wctx.textBaseline = "top";
     wctx.textAlign = "left"; wctx.fillText(mmss(now), tx, 130);
     wctx.textAlign = "right"; wctx.fillText(mmss(dur), 308, 130);
+  }
+  /* the side-view car's wheels roll with the distance it travels: angle = distance / radius */
+  const whls = document.querySelectorAll("#carS .whl"), carSEl = $("carS");
+  let lastWx = null;
+  function wheelFrame() {
+    const x = +gsap.getProperty(carSEl, "x");
+    if (x === lastWx) return; lastWx = x;
+    const deg = x / 73 * 180 / Math.PI;
+    whls.forEach(w => { w.style.transform = `rotate(${deg.toFixed(2)}deg)`; });
   }
   function podFrame() {
     const tm = master.time();
