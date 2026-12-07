@@ -244,8 +244,8 @@
   @keyframes blink { 50% { opacity: 0; } }
   #snd { position: fixed; right: 22px; bottom: 20px; width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
          display: grid; place-items: center; color: #fff; background: rgba(16,22,32,.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-         transition: background-color .25s ease, opacity .25s ease; z-index: 5; }
-  #snd:hover { background: rgba(16,22,32,.62); }
+         transition: background-color .25s ease, opacity .25s ease; z-index: 5; opacity: .38; }
+  #snd:hover, #snd:focus-visible { background: rgba(16,22,32,.62); opacity: 1; }
   #snd:focus-visible { outline: 3px solid #76bbff; outline-offset: 3px; }
   #snd .x { display: none; }
   /* story progress: a slim rail on the right edge; drag or click it to move through the story */
@@ -259,8 +259,8 @@
            display: flex; align-items: center; gap: 6px; color: #fff; background: rgba(16,22,32,.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
            font: 600 12px/1 "Public Sans", sans-serif; opacity: 0; visibility: hidden; transform: translateY(8px);
            transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s, background-color .25s ease; }
-  #toTop.on { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .35s ease, visibility 0s, background-color .25s ease; }
-  #toTop:hover { background: rgba(16,22,32,.62); }
+  #toTop.on { opacity: .38; visibility: visible; transform: none; transition: opacity .35s ease, transform .35s ease, visibility 0s, background-color .25s ease; }
+  #toTop.on:hover, #toTop.on:focus-visible { background: rgba(16,22,32,.62); opacity: 1; }
   #toTop:focus-visible { outline: 3px solid #76bbff; outline-offset: 3px; }
   #snd[aria-pressed="false"] .w1, #snd[aria-pressed="false"] .w2 { display: none; }
   #snd[aria-pressed="false"] .x { display: inline; }
