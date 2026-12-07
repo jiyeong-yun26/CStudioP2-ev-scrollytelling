@@ -202,13 +202,14 @@
          background: linear-gradient(#fff 0, #fff 1600px, #101620 2080px, #101620 100%); }
   /* the night road from Figma: it surfaces through the white, runs the full height in the garage, then shrinks to a stub above the lot */
   #dRoad { --a: 690px; --cut: 4000px; left: 1231px; top: -40px; width: 212px; height: 2700px; background: #2d3035;
-           -webkit-mask-image: linear-gradient(transparent var(--a), #000 calc(var(--a) + 450px), #000 calc(var(--cut) - 185px), transparent var(--cut));
-                   mask-image: linear-gradient(transparent var(--a), #000 calc(var(--a) + 450px), #000 calc(var(--cut) - 185px), transparent var(--cut)); }
+           -webkit-mask-image: linear-gradient(transparent var(--a), #000 calc(var(--a) + 450px), #000 calc(var(--cut) - 130px), transparent var(--cut));
+                   mask-image: linear-gradient(transparent var(--a), #000 calc(var(--a) + 450px), #000 calc(var(--cut) - 130px), transparent var(--cut)); }
   #dRoad::after { content: ""; position: absolute; left: 102px; top: 0; width: 8px; height: 100%;
                   background: repeating-linear-gradient(rgba(246,241,228,.4) 0 49px, transparent 49px 91px); }
   #dT em { font-style: normal; color: #0065aa; }
   #dT { left: 450px; top: 229px; width: 1021px; text-align: center; font-size: 64px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; color: #101620; }
   .rcar { width: 143px; height: 305px; }
+  .rcar img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   #lot { width: 1920px; height: 1080px; }
   .lotc, .lotg { width: 52px; height: 112px; }
   #shot { left: 792px; top: 417px; width: 957px; height: 312px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
@@ -516,14 +517,14 @@ Scales: Time, Linear, Categorical</p>
   <div id="lotGlow" class="l"><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1149px;top:258px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1250px;top:258px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1350px;top:258px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1450px;top:258px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1552px;top:258px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:848px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:948px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1049px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1149px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1250px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1350px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1450px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1552px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1652px;top:542px" /><img class="l lotg" src="assets/v3/lot-glow.webp" alt="" style="left:1753px;top:542px" /></div>
   <img id="beamS" class="l" src="assets/v3/beam-s.webp" width="399" height="136" alt="" style="left:1145px;top:162px" />
   <img id="beamL" class="l" src="assets/v3/beam-l.webp" width="1660" height="747" alt="" style="left:511px;top:174px" />
-  <img id="rCar" class="l rcar" src="assets/v3/car-top.webp" alt="A car seen from above" style="left:1266px;top:608px" />
+  <div id="rCar" class="l rcar" role="img" aria-label="A car seen from above" style="left:1266px;top:608px"><img src="assets/v3/car-top.webp" alt="" /><img id="rCarL" src="assets/v3/car-lights.webp" alt="" /></div>
   <img id="shot" class="l" src="assets/v3/afdc-shot.webp" width="957" height="312" alt="AFDC’s About page: the AFDC is reviewed annually by subject matter experts consulting with industry leaders" />
   <div id="road3" class="l"></div>
   <div id="garage" class="l"></div>
   <img class="l lotc gch" src="assets/v3/lot-charger.webp" alt="" style="left:1021px;top:874px" /><img class="l lotc gch" src="assets/v3/lot-charger.webp" alt="" style="left:1217px;top:874px" /><img class="l lotc gch" src="assets/v3/lot-charger.webp" alt="" style="left:1415px;top:874px" /><img class="l lotc gch" src="assets/v3/lot-charger.webp" alt="" style="left:1609px;top:874px" />
   <img id="barrier" class="l" src="assets/v3/barrier.webp" width="400" height="80" alt="A barrier across the garage entrance" />
   <img id="beamG" class="l" src="assets/v3/beam-g.webp" width="636" height="324" alt="" style="left:1023px;top:584px" />
-  <img id="aCar" class="l rcar" src="assets/v3/car-top.webp" alt="" style="left:1269px;top:-101px" />
+  <div id="aCar" class="l rcar" style="left:1269px;top:-101px"><img src="assets/v3/car-top.webp" alt="" /><img id="aCarL" src="assets/v3/car-lights.webp" alt="" /></div>
   <h2 id="r2T" class="t h70 dark">Reality 2: The Misleading Count</h2>
   <p id="r2S1" class="t s48 dark">On paper: 30 ports</p>
   <p id="r2S2" class="t s48 dark">In reality: 15 ports</p>
@@ -810,10 +811,10 @@ Scales: Time, Categorical</p>
     tlAxisG: { autoAlpha: 0, x: 0, y: 0 }, tlAxis: { scaleX: 0 }, tlMask: { clipPath: "inset(0px 0px 0px 0px)" }, tlFut: { clipPath: "inset(0px 490px 0px 0px)" }, tlNow: { autoAlpha: 0, x: 0 }, tlTxt: HID, tlLeg: HID, ghLeg: OFF,
     caArrow: { autoAlpha: 0, x: -14 }, caCard: { autoAlpha: 0, y: 40 }, caChart: { autoAlpha: 0, y: 40, clipPath: "inset(0% 100% 0% 0%)" },
     r1T: HID, r1S1: HID, r1B1: HID, r1S2: HID, r1B2: HID, r1S3: HID, r1B3: HID, c31: HID, c32: HID, c33: HID,
-    dScene: { autoAlpha: 0, y: 640 }, dRoad: { "--a": "690px", "--cut": "4000px" }, dT: HID, rCar: { autoAlpha: 0, x: 0, y: 900 },
+    dScene: { autoAlpha: 0, y: 0 }, dBg: { autoAlpha: 0, y: 640 }, dRoad: { "--a": "690px", autoAlpha: 0, y: 640 }, dT: HID, rCar: { autoAlpha: 0, x: 0, y: 900 },
     lot: { autoAlpha: 0, y: 720 }, lotGlow: OFF, beamS: { autoAlpha: 0, scale: 0.6, transformOrigin: "50% 0%" }, beamL: { autoAlpha: 0, scale: 0.35, transformOrigin: "50% 0%" },
     shot: { autoAlpha: 0, y: 40, scale: 0.98 },
-    road3: OFF, garage: { autoAlpha: 0, y: 60 }, barrier: OFF, beamG: { autoAlpha: 0, scale: 0.6, transformOrigin: "50% 0%" }, aCar: { autoAlpha: 0, y: -340 },
+    road3: OFF, garage: { autoAlpha: 0, y: 60 }, barrier: OFF, rCarL: OFF, aCarL: OFF, beamG: { autoAlpha: 0, scale: 0.6, transformOrigin: "50% 0%" }, aCar: { autoAlpha: 0, y: -340 },
     r2T: HID, r2S1: HID, r2S2: HID, r2B1: HID, r2B2: HID, r2B3: HID, r2S3: HID, r2T2: HID, r2S4: HID, r2B4: HID, c4: HID,
     efBg: { autoAlpha: 1, y: 2500 }, efT: HID, efB: HID, c5: HID, efLine: { scaleX: 0 }, efTk1: { autoAlpha: 0, scaleY: 0 }, efTk2: { autoAlpha: 0, scaleY: 0 }, efP1: HID, efP2: HID,
     bJ1: { autoAlpha: 0, scale: 0.6 }, bJ2: OFF, bF1: { autoAlpha: 0, scale: 0.6 }, bF2: OFF, bQ: { autoAlpha: 0, scale: 0.4, transformOrigin: "50% 60%" },
@@ -915,18 +916,11 @@ Scales: Time, Categorical</p>
         p3b: { ...OUT, y: -132, ...T(0.05, 0.6, "power2.in") },
         docEO: { autoAlpha: 0.07, ...T(0.15, 1.1, "power1.inOut") },
         bg: { backgroundColor: "#ffffff", ...T(0.2, 1.0) },
-        gline: { scaleX: 1, ...T(0.7, 0.9, "power3.inOut") },
-        rec1: { autoAlpha: 1, y: 0, ...T(1.0, 0.8, "power3.out") }, rec2: { autoAlpha: 1, y: 0, ...T(1.15, 0.8, "power3.out") }, rec3: { autoAlpha: 1, y: 0, ...T(1.3, 0.8, "power3.out") } },
-      fx(tl, t0) { tl.to(qW, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power3.out", stagger: 0.06 }, t0 + 0.5); } },
+      },
+      // the question writes itself in at the centre, over the fading record page (Figma 23)
+      fx(tl, t0) { tl.to(qW, { autoAlpha: 1, y: i => qD[i].dy, filter: "blur(0px)", duration: 0.9, ease: "power3.out", stagger: 0.06 }, t0 + 0.5); } },
     { name: "the question moves to the centre", hold: 0.8, to: {
-        rec1: { autoAlpha: 0, y: 24, ...T(0, 0.55, "power2.in") }, rec2: { autoAlpha: 0, y: 24, ...T(0.06, 0.55, "power2.in") }, rec3: { autoAlpha: 0, y: 24, ...T(0.12, 0.55, "power2.in") },
-        gline: { scaleX: 0, ...T(0.25, 0.6, "power2.in") },
-        docEO: { autoAlpha: 0, ...T(0, 0.7) } },
-      fx(tl, t0) {
-        // both lines keep their words, so each line slides as one piece; the lower line leads so the two never touch
-        qW.forEach((w, i) => tl.to(w, { x: qD[i].dx, y: qD[i].dy, duration: 1.5, ease: "power3.inOut" }, t0 + 0.35 + (i >= 5 ? 0 : 0.1)));
-        tl.to([qW[5], qW[6]], { color: "#75bbff", duration: 0.8, ease: "none" }, t0 + 1.0);
-      } },
+        docEO: { autoAlpha: 0, ...T(0, 0.9) } } },
     { name: "a car drives in", hold: 0.8, to: { carS: { x: 0, ...T(0, 2.6, "none") } },
       fx(tl, t0) {   // each word dissolves as the car's nose passes it
         qW.forEach((w, i) => {
@@ -1023,22 +1017,23 @@ Scales: Time, Categorical</p>
     { name: "a closer look", hold: 1.2, to: {
         r1T: out(), r1S3: out(0.05), r1B3: out(0.05), c33: out(0.05),
         caArrow: { autoAlpha: 0, ...T(0, 0.4) }, caCard: { autoAlpha: 0, y: -30, ...T(0.05, 0.6, "power2.in") }, caChart: { autoAlpha: 0, y: -30, ...T(0.05, 0.6, "power2.in") },
-        dScene: { autoAlpha: 1, y: 0, ...T(0.4, 1.7, "power2.out") }, dT: show(1.3),
-        rCar: { autoAlpha: 1, y: 560, ...T(0.4, 1.7, "power2.out") } },
+        dScene: { autoAlpha: 1, ...T(0.5, 0.05, "none") }, dT: show(0.6) },
       fx(tl, t0) { tl.to(caEls.map(c => c.r), { opacity: 0, duration: 0.4, ease: "none" }, t0); } },
+    { name: "the night road surfaces", hold: 0.8, to: {
+        dBg: { autoAlpha: 1, y: 0, ...T(0, 1.7, "power2.out") }, dRoad: { autoAlpha: 1, y: 0, ...T(0, 1.7, "power2.out") },
+        rCar: { autoAlpha: 1, y: 560, ...T(0, 1.7, "power2.out") } } },
     { name: "into the garage", hold: 0.6, to: {
         dScene: { y: -778, ...T(0, 2.0, "power2.inOut") }, dRoad: { "--a": "-600px", ...T(0, 2.0, "power2.inOut") }, rCar: { y: -703, ...T(0, 2.0, "power2.inOut") },
         dBg: { autoAlpha: 0, ...T(0.5, 1.4) },
         bg: { backgroundColor: "#101620", ...T(0, 0.05) } } },
     { name: "on paper: 30 ports", hold: 1.4, to: {
-        dRoad: { "--cut": "963px", ...T(0, 1.6, "power2.inOut") },
         lot: { autoAlpha: 1, y: 0, ...T(0, 1.8, "power2.out") },
         rCar: { y: -709, ...T(0.1, 1.5, "power2.inOut") },
         r2T: show(1.0), r2S1: show(1.2), r2B1: show(1.4), c4: show(1.6) } },
     { name: "headlights on in the garage", hold: 1.0, to: {
         dScene: { autoAlpha: 0, ...T(0, 0.8) },
         beamS: { scale: 1, ...T(0.9, 0.4, "power2.out") } },
-      fx(tl, t0) { tl.fromTo("#beamS", { autoAlpha: 0 }, { keyframes: [ { autoAlpha: 0.6, duration: 0.05 }, { autoAlpha: 0.15, duration: 0.07 }, { autoAlpha: 1, duration: 0.2 } ], ease: "none" }, t0 + 0.9); } },
+      fx(tl, t0) { tl.fromTo(["#beamS", "#rCarL"], { autoAlpha: 0 }, { keyframes: [ { autoAlpha: 0.6, duration: 0.05 }, { autoAlpha: 0.15, duration: 0.07 }, { autoAlpha: 1, duration: 0.2 } ], ease: "none" }, t0 + 0.9); } },
     { name: "in reality: 15 ports", auto: true, hold: 1.4, to: {
         beamL: { autoAlpha: 1, scale: 1, ...T(0, 1.0, "power2.out") },
         beamS: { autoAlpha: 0, ...T(0.25, 0.5) },
@@ -1062,7 +1057,7 @@ Scales: Time, Categorical</p>
     { name: "is access restricted", auto: true, hold: 2.0, to: {
         aCar: { y: 404, ...T(0, 1.6, "power2.inOut") },
         beamG: { autoAlpha: 1, scale: 1, ...T(1.45, 0.45, "power2.out") },
-        barrier: { autoAlpha: 1, ...T(1.45, 0.45, "power2.out") },
+        barrier: { autoAlpha: 1, ...T(1.45, 0.45, "power2.out") }, aCarL: { autoAlpha: 1, ...T(1.4, 0.3, "power2.out") },
         r2T: out(0.2), r2S3: out(0.25),
         r2T2: show(0.6), r2S4: show(0.8), r2B4: show(1.0) } },
 
@@ -1158,7 +1153,8 @@ Scales: Time, Categorical</p>
   const target = k => k === "bg" ? bg : k === "peelP" ? peelP : k === "M" ? M : k === "TY" ? TY : k === "CP" ? CP : $(k);
   const strip = p => { const o = { ...p }; delete o._t; return o; };
   for (const k in BASE) gsap.set(target(k), strip(BASE[k]));
-  gsap.set(qW, HID);
+  gsap.set(qW, { ...HID, x: i => qD[i].dx, y: i => qD[i].dy + 22 });
+  gsap.set([qW[5], qW[6]], { color: "#75bbff" });
   gsap.set(tlcs, { autoAlpha: 0, y: 24 });
   gsap.set([".tk", "#tlDots", "#tlTime"], { autoAlpha: 0 });
   gsap.set(ghs, { autoAlpha: 0, scale: 0.8, transformOrigin: "50% 100%" });
@@ -1394,14 +1390,24 @@ Scales: Time, Categorical</p>
     wctx.textAlign = "left"; wctx.fillText(mmss(now), tx, 130);
     wctx.textAlign = "right"; wctx.fillText(mmss(dur), 308, 130);
   }
-  /* the side-view car's wheels roll with the distance it travels: angle = distance / radius */
-  const whls = document.querySelectorAll("#carS .whl"), carSEl = $("carS");
+  /* the side-view car's wheels roll with the distance it travels against the ground: angle = distance / radius.
+     While the charger slides in, the car is the one meant to be moving, so the charger's travel counts too */
+  const whls = document.querySelectorAll("#carS .whl"), carSEl = $("carS"), chgEl = $("chgG");
   let lastWx = null;
   function wheelFrame() {
-    const x = +gsap.getProperty(carSEl, "x");
+    const x = +gsap.getProperty(carSEl, "x") - (+gsap.getProperty(chgEl, "x") + 640);
     if (x === lastWx) return; lastWx = x;
     const deg = x / 73 * 180 / Math.PI;
     whls.forEach(w => { w.style.transform = `rotate(${deg.toFixed(2)}deg)`; });
+  }
+  /* the garage road ends just above the parking lot's first row (258 px), wherever the lot is in its rise */
+  const lotEl = $("lot"), dSceneEl = $("dScene"), dRoadEl = $("dRoad");
+  let lastCut = "";
+  function roadFrame() {
+    const lotOn = +gsap.getProperty(lotEl, "opacity") > 0.001;
+    const cut = lotOn ? (244 + +gsap.getProperty(lotEl, "y")) - +gsap.getProperty(dSceneEl, "y") + 40 : 4000;
+    const v = Math.round(cut) + "px";
+    if (v !== lastCut) { dRoadEl.style.setProperty("--cut", v); lastCut = v; }
   }
   function podFrame() {
     const tm = master.time();
@@ -1442,6 +1448,7 @@ Scales: Time, Categorical</p>
     drawType();
     drawChg();
     drawCar();
+    roadFrame();
     hoverWindows(time);
   }
   master.eventCallback("onUpdate", ambient);
