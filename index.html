@@ -92,7 +92,7 @@
   .pB b { font-weight: 700; }
   #p1a { top: 142px; } #p1b { top: 295px; }
   #p2 { left: 99px; top: 376px; width: 940px; color: #141416; font-size: 40px; font-weight: 700; line-height: 1.3; }
-  #p3a { top: 296px; } #p3b { top: 460px; }
+  #p3a { top: 296px; } #p3b { top: 342px; }
 
 
   /* data: where AFDC's records come from */
@@ -906,16 +906,15 @@ Scales: Time, Categorical</p>
         p3a: show(1.5, 1.0) } },
     // same page, same spot: the old words are erased and the new ones typed in, on one scroll
     // the page on the right is erased and retyped the moment "And in 2023" comes in
-    { name: "a goal set in 2023", auto: true, hold: 1.2, to: {
-        p3b: show(0),
+    // the Biden paragraph leaves as the page is erased; the DOE paragraph takes its place while the page retypes
+    { name: "a goal set in 2023", auto: true, hold: 1.6, to: {
+        p3a: out(0, 0.45),
+        p3b: show(0.35),
         TY: { e: 1, ...T(0, 0.35, "none") } },
       fx(tl, t0) { tl.to(TY, { t: 1, duration: 1.25, ease: "none" }, t0 + 0.4); } },
-    { name: "160,000 ports", hold: 1.6, to: {
-        p3a: out(0),
-        p3b: { y: -118, ...T(0.2, 0.9, "power2.inOut") } } },
     /* ---------- part 2 · where AFDC's data comes from ---------- */
     { name: "from pages to records", hold: 1.2, to: {
-        p3b: { ...OUT, y: -132, ...T(0.05, 0.6, "power2.in") },
+        p3b: out(0.05),
         docEO: { autoAlpha: 0.07, ...T(0.15, 1.1, "power1.inOut") },
         bg: { backgroundColor: "#ffffff", ...T(0.2, 1.0) },
       },
